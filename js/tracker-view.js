@@ -132,28 +132,44 @@ async function exportRecoverySnapshot(){
 async function previewBackup(input){
   backupPreview=null;
   $("#backup-restore").hidden=true;
+  $("#backup-replace").hidden=true;
+  $("#backup-confirm").value="";
   const file=input.files[0];
   if(!file)return;
   try{
     if(file.size>trackerModules.MAX_BACKUP)throw new Error("Fail melebihi had 10 MB.");
     const backup=await trackerModules.readBackup(await file.text(),ownerId);
     const current=await tracker.readSync();
-    const value=trackerModules.mergeBackup(current.value,backup.data);
-    backupPreview={current,value};
-    $("#backup-status").textContent="Sandaran sah: "+backup.counts.students+" pelajar dan "+backup.counts.ledger+" rekod lejar. Sahkan untuk gabung.";
-    $("#backup-restore").hidden=false;
+    if(input.files[0]!==file||!input.isConnected)return;
+    let value, replacement, mergeError, replaceError;
+    try{value=trackerModules.mergeBackup(current.value,backup.data)}catch(error){mergeError=error.message}
+    try{replacement=trackerModules.replaceBackup(current.value,backup.data)}catch(error){replaceError=error.message}
+    backupPreview={current,value,replacement};
+    const ids=new Set(backup.data.state.students.map(student=>student.id));
+    const removed=(current.value?.state.students??[]).filter(student=>!ids.has(student.id)).length;
+    $("#backup-status").textContent="Sandaran sah: "+backup.counts.students+" pelajar. Ganti penuh akan keluarkan "+removed+" rekod pelajar daripada paparan dan mengekalkan sejarah bayaran."+
+      (mergeError?" Gabung disekat: "+mergeError:"")+(replaceError?" Ganti disekat: "+replaceError:"");
+    $("#backup-restore").hidden=!value;
+    $("#backup-replace").hidden=!replacement;
   }catch(error){$("#backup-status").textContent=error.message}
 }
-async function restoreBackup(){
+async function restoreBackup(replace=false){
   if(!backupPreview)return;
-  const {current,value}=backupPreview;
+  const {current,value,replacement}=backupPreview;
+  if(replace&&$("#backup-confirm").value.trim()!=="GANTI"){
+    $("#backup-status").textContent="Taip GANTI dahulu untuk mengesahkan.";
+    return;
+  }
+  const selected=replace?replacement:value;
+  if(!selected)return;
   backupPreview=null;
   $("#backup-restore").hidden=true;
+  $("#backup-replace").hidden=true;
   try{
-    const next=await tracker.persist(value,{restore:true,local:current});
+    const next=await tracker.persist(selected,{restore:true,local:current});
     committedView=structuredClone(next);S=next.state;A=next.attendance;edit=null;
     render();
-    $("#backup-status").textContent="Sandaran dipulihkan pada peranti ini.";
+    $("#backup-status").textContent=replace?"Data diganti daripada sandaran pada peranti ini.":"Sandaran dipulihkan pada peranti ini.";
     void syncTracker();
   }catch(error){$("#backup-status").textContent=error.message}
 }
@@ -576,7 +592,7 @@ dl(`Kehadiran-${mkey()}.csv`,csv([["Bil","Nama",...ds.map(d=>`${d.getDate()} ${M
 
 function closeTl(){$("#tl").classList.remove("on")}
 function openTools(){const h=S.hol||{},ar=S.students.filter(s=>s.arch);
-$("#tlb").innerHTML=`<div class="tg"><b>Eksport &amp; sandaran</b><button class="btn s sm" onclick="exY()">Yuran ${MN[+mon.slice(5)-1]} (Excel/CSV)</button><button class="btn s sm" onclick="exK()">Kehadiran ${MN[vmn]} (Excel/CSV)</button><button class="btn s sm" onclick="exportBackup()">Muat turun sandaran JSON</button><button class="btn s sm" onclick="exportRecoverySnapshot()">Muat turun salinan pemulihan</button><label for="backup-input">Pilih sandaran</label><input id="backup-input" type="file" accept=".json,application/json" onchange="previewBackup(this)"><button id="backup-restore" class="btn s sm" onclick="restoreBackup()" hidden>Gabung sandaran</button><div id="backup-status" class="mu" role="status"></div></div>
+$("#tlb").innerHTML=`<div class="tg"><b>Eksport &amp; sandaran</b><button class="btn s sm" onclick="exY()">Yuran ${MN[+mon.slice(5)-1]} (Excel/CSV)</button><button class="btn s sm" onclick="exK()">Kehadiran ${MN[vmn]} (Excel/CSV)</button><button class="btn s sm" onclick="exportBackup()">Muat turun sandaran JSON</button><button class="btn s sm" onclick="exportRecoverySnapshot()">Muat turun salinan pemulihan</button><label for="backup-input">Pilih sandaran</label><input id="backup-input" type="file" accept=".json,application/json" onchange="previewBackup(this)"><button id="backup-restore" class="btn s sm" onclick="restoreBackup()" hidden>Gabung sandaran</button><details id="backup-replace" hidden><summary>Ganti penuh</summary><p>Data yang diganti akan disegerakkan ke peranti lain. Sejarah bayaran dikekalkan.</p><label for="backup-confirm">Taip GANTI untuk mengesahkan</label><input id="backup-confirm" autocomplete="off"><button class="btn d sm" onclick="restoreBackup(true)">Sahkan ganti penuh</button></details><div id="backup-status" class="mu" role="status"></div></div>
 <div class="tg"><b>Cuti / tiada kelas</b><div class="row"><input id="class-holiday-date" type="date"><input id="class-holiday-reason" maxlength="100" placeholder="Sebab (cth. Hari Raya)"></div><button class="btn s sm" onclick="addHol($('#class-holiday-date').value,$('#class-holiday-reason').value)">Tambah cuti</button>${Object.keys(h).sort().map(d=>`<div class="item"><div>${esc(d)} <span class="mu">${esc(h[d])}</span></div><button class="btn d sm" onclick="delHol('${d}')">Buang</button></div>`).join("")}</div>
 <div class="tg"><b>Arkib pelajar (${ar.length})</b>${ar.map(s=>`<div class="item"><div>${esc(s.name)}</div><button class="btn s sm" onclick="unarc('${s.id}')">Pulihkan</button></div>`).join("")||'<div class="mu">Tiada pelajar diarkibkan.</div>'}</div>
 <div class="tg"><b>Kunci PIN</b><label for="device-pin-new">PIN 6 digit</label><input id="device-pin-new" type="password" inputmode="numeric" maxlength="6"><label for="device-pin-password">Kata laluan akaun QIRA</label><input id="device-pin-password" type="password" autocomplete="current-password"><button class="btn s sm" onclick="setDevicePin()">Tetapkan PIN</button> <button class="btn s sm" onclick="lockDevice()">Kunci sekarang</button><div id="device-pin-status" class="mu" role="status"></div></div>

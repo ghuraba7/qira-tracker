@@ -93,3 +93,25 @@ export function mergeBackup(current, backup) {
   }
   return merge(current, backup, []);
 }
+
+export function replaceBackup(current, backup) {
+  const next = structuredClone(backup);
+  const history = new Map((current?.ledger ?? []).map(row => [row.id, row]));
+  for (const row of next.ledger) {
+    if (history.has(row.id) && !equal(history.get(row.id), row)) throw new Error('Rekod lejar bercanggah.');
+    history.set(row.id, row);
+  }
+  next.ledger = [...history.values()];
+  next.state.paid = {};
+  next.state.paidAt = {};
+  const students = new Set(next.state.students.map(student => student.id));
+  const voided = new Set(next.ledger.filter(row => row.type === 'batal').map(row => row.void_of));
+  for (const row of next.ledger) {
+    if (row.type !== 'bayar' || voided.has(row.id) || !students.has(row.student_id)) continue;
+    const month = next.state.paid[row.month] ??= [];
+    if (month.includes(row.student_id)) throw new Error('Lebih daripada satu bayaran aktif bagi pelajar dan bulan yang sama.');
+    month.push(row.student_id);
+    next.state.paidAt[row.month + '|' + row.student_id] = row.paid_local_date + ' ' + row.paid_local_time;
+  }
+  return next;
+}
