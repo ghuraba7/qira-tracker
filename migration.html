@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Semakan Sandaran V4 · QIRA</title>
+<style>
+body{max-width:44rem;margin:3rem auto;padding:0 1rem;font:1rem/1.6 system-ui;background:#faf7ef;color:#133c32}
+h1{line-height:1.25}
+label,input{display:block;margin-bottom:1rem}
+input,button{max-width:100%;font:inherit}
+pre{white-space:pre-wrap;background:#fff;border:1px solid #ddd;padding:1rem;border-radius:.5rem}
+</style>
+<script type="module" src="./js/migration/page.js"></script>
+</head>
+<body>
+<main>
+<h1>Semakan Sandaran V4</h1>
+<p>Fail dibaca pada peranti ini. Semakan tidak menghantar rekod ke Supabase atau mengubah data QIRA.</p>
+<label for="backup">Pilih fail Sandaran penuh (JSON) daripada V4</label>
+<input id="backup" type="file" accept=".json,application/json">
+<pre id="result" aria-live="polite">Belum ada fail dipilih.</pre>
+<button id="download" disabled>Muat turun laporan semakan</button>
+</main>
+</body>
+</html>

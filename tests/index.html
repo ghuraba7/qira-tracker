@@ -1,0 +1,15 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>Ujian V5 (pelayar)</title>
+<style>body{font:14px/1.4 ui-monospace,monospace;padding:16px}.pass{color:#0a7d4f}.fail{color:#c0152b;font-weight:bold}.skip{color:#888}</style></head>
+<body><h1>Ujian V5 (pelayar)</h1><pre id="out">Menjalankan...</pre>
+<script type="module">
+import { runAll } from './mini.js';
+import { SHARED } from './all.js';
+const out = document.getElementById('out');
+try {
+  for (const f of SHARED) await import(f);
+  const lines = [];
+  const results = await runAll({ onResult: (r) => { lines.push(`<span class="${r.status}">${r.status.toUpperCase().padEnd(5)}</span> ${r.name} (${r.ms} ms)${r.error ? ' :: ' + r.error : ''}`); out.innerHTML = lines.join('\n'); } });
+  window.__results = results;
+} catch (e) { window.__results = [{ name: 'MUAT FAIL UJIAN', status: 'fail', error: String(e && e.stack || e) }]; out.textContent = String(e && e.stack || e); }
+window.__done = true;
+</script></body></html>

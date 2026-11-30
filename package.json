@@ -1,0 +1,14 @@
+{
+  "name": "qira-tracker-v5",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/run-node.mjs",
+    "test:browser": "node tests/run-browser.mjs",
+    "test:browser:fixture": "node tests/run-browser.mjs --fixture",
+    "test:tracker": "node tests/features/tracker-browser.mjs",
+    "serve": "node tools/serve.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

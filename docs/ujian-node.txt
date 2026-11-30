@@ -1,0 +1,97 @@
+PASS  SHA-1: vektor piawai (abc, kosong, fox, 1000 x a)
+PASS  UUID v5: vektor DNS python.org (rujukan Python)
+PASS  UUID v5: vektor ruang nama pemasangan V5 baharu (Python)
+PASS  newId: format UUID v4 sah dan 20,000 ID unik
+PASS  ID deterministik: sama untuk input sama, berbeza untuk input berbeza
+PASS  isUuid menolak nilai bukan UUID
+PASS  receiptNo: format dan konsisten daripada ID
+PASS  KL: sempadan tengah malam (23:59:59 MYT vs 00:00 MYT)
+PASS  KL: bukti pepijat V4 (toISOString UTC) berbanding monthKL
+PASS  KL: cap masa tanpa zon ditolak (samar-samar), dengan +08:00 diterima
+PASS  KL: klToUtcIso dan legacyV4ToUtcIso
+PASS  KL: pusingan balik klToUtcIso -> Intl untuk 3,000 tarikh/masa rawak
+PASS  Tarikh: addDays merentas bulan, tahun dan tahun lompat
+PASS  Tarikh: weekdayOf, mondayOf, daysInMonth, addMonths
+PASS  Pengesahan: tarikh, bulan, masa
+PASS  nowKL() mengikut jam yang disuntik
+PASS  formatDateMY dan monthName
+PASS  Telefon: format biasa Malaysia
+PASS  Telefon: kosong -> null; tidak sah -> ValidationError
+PASS  Ralat: pemetaan DOMException IndexedDB
+PASS  Ralat: AppError dikembalikan sama; mesej pengguna dalam BM
+PASS  Logger: medan peribadi dibuang, kapasiti dihormati, ralat dilog
+PASS  Logger: sink yang rosak tidak menjatuhkan aplikasi
+PASS  Quran: 114 surah, jumlah 6,236 ayat, nilai rujukan
+PASS  Pengesahan: sempadan ayat bacaan (1:7 sah, 1:8 tidak, 2:286 sah, 2:287 tidak, 115 tidak)
+PASS  Pengesahan: peraturan lejar bayaran (tanda jumlah, sebab pembatalan wajib)
+PASS  Pengesahan: pendaftaran menolak sesi pendua dan masa terbalik
+PASS  Pengesahan: pelajar dan kehadiran
+PASS  Cuti: fail data sah mengikut skema (tarikh, sumber, pendua, status pengesahan)
+PASS  Cuti: tarikh tetap kebangsaan betul setiap tahun (Pekerja, Kebangsaan, Malaysia, Krismas)
+PASS  Cuti: kandungan 2026 untuk Johor (tarikh disemak silang dengan jadual rasmi)
+PASS  Cuti ganti dikira mengikut peraturan (hari Ahad -> hari berikutnya bukan cuti)
+PASS  Cuti sekolah dan status pengesahan dinyatakan jujur
+PASS  Cuti: data rosak ditolak dengan sebab yang jelas
+PASS  Kunci: kelas anon / publishable selamat; service_role / secret ditolak
+PASS  URL: hanya https; domain tersuai beri amaran
+PASS  Semakan sihat: semua lulus, pendaftaran awam dimatikan
+PASS  Pendaftaran awam masih terbuka = GAGAL; penyedia lain dihidupkan = amaran
+PASS  Kunci service_role: pemeriksaan DIHENTIKAN dan TIADA permintaan rangkaian dihantar
+PASS  Ralat rangkaian/CORS: dilaporkan jelas, bukan ranap
+PASS  Tamat masa dikesan (AbortController)
+PASS  Kunci ditolak (401) dan URL salah (404) dibezakan
+PASS  Respons settings tanpa medan dijangka: amaran, bukan andaian
+PASS  Keupayaan pelayar: persekitaran palsu dinilai betul
+SKIP  IDB: semua store dan indeks dicipta tepat mengikut skema  [langkau: perlu: indexedDB]
+SKIP  IDB: ralat dalam transaksi membatalkan SEMUA tulisan (atomik)  [langkau: perlu: indexedDB]
+SKIP  IDB: kegagalan pengesahan tidak meninggalkan rekod separuh siap atau baris outbox  [langkau: perlu: indexedDB]
+SKIP  IDB: pelanggaran kunci unik dipetakan ConflictError(UNIQUE_VIOLATION)  [langkau: perlu: indexedDB]
+SKIP  IDB: tulis dalam transaksi readonly dipetakan StorageError  [langkau: perlu: indexedDB]
+SKIP  IDB: data dan deviceId kekal selepas tutup dan buka semula  [langkau: perlu: indexedDB]
+SKIP  IDB: run() membuka semula sambungan yang ditutup secara automatik  [langkau: perlu: indexedDB]
+SKIP  IDB: pangkalan data versi lebih baharu ditolak dengan VERSION_ERROR  [langkau: perlu: indexedDB]
+PASS  IDB: persekitaran tanpa IndexedDB memberi ralat NO_IDB yang jelas
+SKIP  IDB: 1,000 baris dalam satu transaksi (prestasi dan ketepatan)  [langkau: perlu: indexedDB]
+SKIP  Pelajar: cipta, normalisasi telefon, medan dan atribut asas  [langkau: perlu: indexedDB]
+SKIP  Pelajar: susunan senarai = siapa daftar dahulu  [langkau: perlu: indexedDB]
+SKIP  Pelajar: kemas kini, kawalan rev (REV_MISMATCH) dan NOT_FOUND  [langkau: perlu: indexedDB]
+SKIP  Pelajar: arkib bukan padam; sejarah kekal; pulih  [langkau: perlu: indexedDB]
+SKIP  Pelajar: padam = tombstone (baris kekal dalam pangkalan data); pulih  [langkau: perlu: indexedDB]
+SKIP  Outbox: setiap tulisan = tepat satu operasi dengan base_rev/rev betul dan op_id unik  [langkau: perlu: indexedDB]
+SKIP  Pendaftaran: session_uid dikekalkan bagi sesi sama, baharu bagi sesi baharu  [langkau: perlu: indexedDB]
+SKIP  Pendaftaran: pelajar tiada, sesi pendua, padam dan hidupkan semula  [langkau: perlu: indexedDB]
+SKIP  Pendaftaran: salin bulan (uid baharu; tidak menimpa) dan sessionsOn mengikut hari KL  [langkau: perlu: indexedDB]
+SKIP  Kehadiran: tick sesi berdaftar; tick berulang idempoten (tiada rekod/outbox baharu)  [langkau: perlu: indexedDB]
+SKIP  Kehadiran: LEBIH DARIPADA SATU SESI SEHARI = rekod berasingan  [langkau: perlu: indexedDB]
+SKIP  Kehadiran: sesi tidak berdaftar atau hari salah ditolak (SESSION_NOT_REGISTERED)  [langkau: perlu: indexedDB]
+SKIP  Kehadiran: batal tick = tombstone; tick semula menghidupkan rekod yang sama (rev naik)  [langkau: perlu: indexedDB]
+SKIP  Kehadiran: tak hadir lalu ditukar hadir; ganti (makeup_id) tanpa pendaftaran pada tarikh itu  [langkau: perlu: indexedDB]
+SKIP  Kehadiran: senarai ikut tarikh dan julat pelajar  [langkau: perlu: indexedDB]
+SKIP  Dua peranti offline: tick yang sama menghasilkan ID sama dan tidak berganda selepas segerak  [langkau: perlu: indexedDB]
+SKIP  Bayaran: rekod jumlah sebenar, tarikh/masa KL, no. resit; bulan sama tidak direkod dua kali  [langkau: perlu: indexedDB]
+SKIP  Bayaran: tarikh tempatan KL diterbitkan daripada cap masa UTC (sempadan tengah malam)  [langkau: perlu: indexedDB]
+SKIP  Bayaran: dua panggilan SERENTAK menghasilkan tepat satu bayaran  [langkau: perlu: indexedDB]
+SKIP  Bayaran: input tidak sah ditolak tanpa menulis apa-apa  [langkau: perlu: indexedDB]
+SKIP  Pembatalan: sebab wajib, rekod negatif merujuk asal, resit asal kekal, idempoten  [langkau: perlu: indexedDB]
+SKIP  Bayar semula selepas batal = urutan (seq) 2; sejarah penuh dikekalkan  [langkau: perlu: indexedDB]
+SKIP  Lejar tidak boleh diubah; satu pembatalan sahaja bagi satu bayaran (indeks unik void_of)  [langkau: perlu: indexedDB]
+SKIP  Dua peranti OFFLINE: bayaran bulan sama tidak berganda selepas segerak  [langkau: perlu: indexedDB]
+SKIP  Dua peranti OFFLINE: A bayar-batal-bayar semula, B bayar; selepas gabungan tiada pendua dan jumlah bersih RM100  [langkau: perlu: indexedDB]
+SKIP  Dua peranti OFFLINE: kedua-duanya batalkan bayaran sama = satu rekod pembatalan  [langkau: perlu: indexedDB]
+SKIP  Sejarah bacaan: 600 peristiwa TIDAK dipotong (V4 menghad 15)  [langkau: perlu: indexedDB]
+SKIP  Sejarah bacaan: tambah-sahaja; kemajuan terbitan; terkini; sempadan ayat; tarikh KL  [langkau: perlu: indexedDB]
+SKIP  Nota harian: upsert, tiada perubahan = tiada semakan, edit, padam, 40 nota tidak dipotong (V4 menghad 25)  [langkau: perlu: indexedDB]
+SKIP  Kelas ganti: mesti sesi berdaftar; idempoten; jadual, siap, batal dan cipta semula  [langkau: perlu: indexedDB]
+SKIP  Cuti kelas: tambah, nama sama idempoten, buang, tambah semula, julat  [langkau: perlu: indexedDB]
+SKIP  Uzur: topik tersusun; tanda/batal/tanda semula; rujukan tidak wujud ditolak  [langkau: perlu: indexedDB]
+SKIP  Tetapan: get/set/remove, rev naik, outbox guna kunci sebagai entity_id  [langkau: perlu: indexedDB]
+SKIP  Stor tempatan sahaja (log ralat) tidak menulis outbox dan dipangkas kepada 500  [langkau: perlu: indexedDB]
+SKIP  Integriti: tiada API padam fizikal; baris tombstone kekal dan outbox mengikuti  [langkau: perlu: indexedDB]
+PASS  KL: keputusan sama di bawah TZ New_York, Los_Angeles, Auckland, UTC, Kuala_Lumpur
+PASS  Skema SQL: jadual sama dengan stor IndexedDB yang disegerak
+PASS  Skema SQL: RLS pada setiap jadual, polisi select/insert/update, TIADA polisi delete
+PASS  Skema SQL: setiap indeks UNIK IndexedDB mempunyai indeks unik SQL (termasuk owner_id)
+PASS  Skema SQL: lejar bayaran dan peristiwa bacaan ditanda tambah-sahaja (pencetus)
+PASS  Skema SQL: pernyataan seimbang (kurungan dan akhir pernyataan)
+
+Node: 95 ujian | lulus 51 | gagal 0 | dilangkau 44 (perlu IndexedDB: jalankan npm run test:browser)

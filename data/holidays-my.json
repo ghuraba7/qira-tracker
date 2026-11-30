@@ -1,0 +1,506 @@
+{
+  "schema": 1,
+  "kawasan": "Johor (Persekutuan + negeri)",
+  "zon_masa": "Asia/Kuala_Lumpur",
+  "dikemas_kini": "2026-11-30",
+  "cara_kemas_kini": "Tambah blok tahun baharu di bawah 'tahun' (tarikh YYYY-MM-DD). Tiada kod perlu diubah. Jalankan 'npm test' untuk mengesahkan format. Sahkan setiap tarikh dengan laman rasmi Kabinet sebelum mengubah 'pengesahan.status' kepada 'rasmi'.",
+  "cuti_ganti": {
+    "peraturan": "hari_berikutnya_bukan_cuti",
+    "hari_rehat_mingguan": [
+      0
+    ],
+    "nota": "Portal Johor 2026 menetapkan cuti Ahad diganti pada hari bekerja berikutnya. Cuti awam pada Sabtu tidak diganti. Untuk 2027, gunakan peraturan ini sehingga ada pindaan rasmi."
+  },
+  "sumber": {
+    "jpm-2026-salinan": {
+      "nama": "Hari Kelepasan Am 2026 (salinan jadual rasmi Kerajaan Persekutuan, dihoskan oleh muamalat.com.my)",
+      "url": "https://www.muamalat.com.my/wp-content/uploads/2025/12/Hari-Kelepasan-Am-2026.pdf",
+      "jenis": "salinan_rasmi"
+    },
+    "jtksm-2026": {
+      "nama": "Kenyataan Media Hari Wesak dan Hari Keputeraan YDP Agong 2026 (Jabatan Tenaga Kerja Semenanjung Malaysia)",
+      "url": "https://jtksm.mohr.gov.my/sites/default/files/2026-05/Kenyataan%20Media%20Hari%20Wesak%20dan%20Hari%20Keputeraan%20Yang%20di-Pertuan%20Agong%202026.pdf",
+      "jenis": "rasmi"
+    },
+    "ecentral-2026": {
+      "nama": "eCentral: Cuti Umum 2026 & Cuti Sekolah KPM",
+      "url": "https://ecentral.my/cuti-umum-2026/",
+      "jenis": "sekunder"
+    },
+    "ecentral-johor-2026": {
+      "nama": "eCentral: Cuti Johor 2026",
+      "url": "https://ecentral.my/cuti-johor-2026",
+      "jenis": "sekunder"
+    },
+    "ecentral-2027": {
+      "nama": "eCentral: Cuti 2027",
+      "url": "https://ecentral.my/cuti-2027/",
+      "jenis": "sekunder"
+    },
+    "ecentral-sekolah-2027": {
+      "nama": "eCentral: Cuti Sekolah 2027",
+      "url": "https://ecentral.my/cuti-sekolah-2027/",
+      "jenis": "sekunder"
+    },
+    "kabinet": {
+      "nama": "Laman rasmi Kabinet: Hari Kelepasan Am (sasaran pengesahan akhir)",
+      "url": "https://www.kabinet.gov.my/hari-kelepasan-am/",
+      "jenis": "rasmi_belum_dibuka"
+    },
+    "johor-2026": {
+      "nama": "Portal Kerajaan Johor",
+      "url": "https://www.johor.gov.my/rakyat/cuti-umum-2",
+      "jenis": "rasmi"
+    },
+    "warta-raya-2026": {
+      "nama": "Warta Persekutuan P.U. (B) 111",
+      "url": "https://www.kabinet.gov.my/storage/2026/03/PUB-111_2026.pdf",
+      "jenis": "rasmi"
+    },
+    "isytihar-raya-2026": {
+      "nama": "Pengisytiharan Penyimpan Mohor Besar Raja-Raja",
+      "url": "https://dmedia.penerangan.gov.my/upload/sm/19032026.1309983745.pdf",
+      "jenis": "rasmi"
+    },
+    "kpm-2026": {
+      "nama": "Kalendar akademik KPM 2026, Lampiran B dan C",
+      "url": "https://www.moe.gov.my/storage/files/shares/Takwim/Takwim%20Persekolahan/Kalendar%20Akademik%202026.pdf",
+      "jenis": "rasmi"
+    },
+    "jpm-2027-salinan": {
+      "nama": "Jadual BKPP JPM 2027, salinan dokumen rasmi",
+      "url": "https://kongsilah.my/wp-content/uploads/2026/10/Hari-Cuti-Umum-2027.pdf",
+      "jenis": "salinan_rasmi"
+    },
+    "kpm-2027": {
+      "nama": "Surat siaran kalendar akademik KPM 2027",
+      "url": "https://www.moe.gov.my/surat-siaran-kpm-bil1-tahun-2027-kalendar-akademik",
+      "jenis": "rasmi"
+    }
+  },
+  "tahun": {
+    "2026": {
+      "pengesahan": {
+        "status": "rasmi",
+        "disemak": "2026-11-30",
+        "nota": [
+          "Cuti umum disemak dengan portal Kerajaan Johor dan warta tambahan Aidilfitri. Cuti sekolah Kumpulan B disemak dengan KPM."
+        ]
+      },
+      "awam": [
+        {
+          "date": "2026-02-01",
+          "name": "Hari Thaipusam",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-02-17",
+          "name": "Tahun Baharu Cina",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-02-18",
+          "name": "Tahun Baharu Cina (Hari Kedua)",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-02-19",
+          "name": "Awal Ramadan",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-03-20",
+          "name": "Cuti tambahan Hari Raya Aidilfitri",
+          "sumber": [
+            "warta-raya-2026",
+            "isytihar-raya-2026"
+          ]
+        },
+        {
+          "date": "2026-03-21",
+          "name": "Hari Raya Aidilfitri",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-03-22",
+          "name": "Hari Raya Aidilfitri (Hari Kedua)",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-03-23",
+          "name": "Hari Keputeraan Sultan Johor",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-05-01",
+          "name": "Hari Pekerja",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-05-27",
+          "name": "Hari Raya Aidiladha",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-05-31",
+          "name": "Hari Wesak",
+          "sumber": [
+            "johor-2026",
+            "jtksm-2026"
+          ]
+        },
+        {
+          "date": "2026-06-01",
+          "name": "Hari Keputeraan YDP Agong",
+          "sumber": [
+            "johor-2026",
+            "jtksm-2026"
+          ]
+        },
+        {
+          "date": "2026-06-17",
+          "name": "Awal Muharram",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-07-21",
+          "name": "Hari Hol Almarhum Sultan Iskandar",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-08-25",
+          "name": "Maulidur Rasul",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-08-31",
+          "name": "Hari Kebangsaan",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-09-16",
+          "name": "Hari Malaysia",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-11-08",
+          "name": "Deepavali",
+          "sumber": [
+            "johor-2026"
+          ]
+        },
+        {
+          "date": "2026-12-25",
+          "name": "Hari Krismas",
+          "sumber": [
+            "johor-2026"
+          ]
+        }
+      ],
+      "sekolah": [
+        {
+          "dari": "2026-02-16",
+          "hingga": "2026-02-16",
+          "name": "Cuti Tambahan KPM",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        },
+        {
+          "dari": "2026-02-19",
+          "hingga": "2026-02-19",
+          "name": "Cuti Tambahan KPM",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        },
+        {
+          "dari": "2026-02-20",
+          "hingga": "2026-02-20",
+          "name": "Cuti Tambahan KPM",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        },
+        {
+          "dari": "2026-03-19",
+          "hingga": "2026-03-20",
+          "name": "Cuti Tambahan KPM",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        },
+        {
+          "dari": "2026-03-21",
+          "hingga": "2026-03-29",
+          "name": "Cuti Penggal 1",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        },
+        {
+          "dari": "2026-05-23",
+          "hingga": "2026-06-07",
+          "name": "Cuti Pertengahan Tahun",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        },
+        {
+          "dari": "2026-08-29",
+          "hingga": "2026-09-06",
+          "name": "Cuti Penggal 2",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        },
+        {
+          "dari": "2026-11-10",
+          "hingga": "2026-11-10",
+          "name": "Cuti Tambahan KPM",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        },
+        {
+          "dari": "2026-12-05",
+          "hingga": "2026-12-31",
+          "name": "Cuti Akhir Persekolahan",
+          "kumpulan": "B",
+          "sumber": [
+            "kpm-2026"
+          ]
+        }
+      ]
+    },
+    "2027": {
+      "pengesahan": {
+        "status": "separa",
+        "disemak": "2026-11-30",
+        "nota": [
+          "Cuti umum Johor disemak daripada salinan jadual BKPP JPM. Hos asal tidak dapat dicapai. Tarikh bertanda dalam jadual rasmi tertakluk pada perubahan. Cuti sekolah 2027 masih belum disemak satu demi satu dengan PDF KPM."
+        ]
+      },
+      "awam": [
+        {
+          "date": "2027-01-22",
+          "name": "Hari Thaipusam",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-02-06",
+          "name": "Tahun Baharu Cina",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-02-07",
+          "name": "Tahun Baharu Cina (Hari Kedua)",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-02-08",
+          "name": "Awal Ramadan",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-03-10",
+          "name": "Hari Raya Aidilfitri",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-03-11",
+          "name": "Hari Raya Aidilfitri (Hari Kedua)",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-03-23",
+          "name": "Hari Keputeraan Sultan Johor",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-05-01",
+          "name": "Hari Pekerja",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-05-17",
+          "name": "Hari Raya Aidiladha",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-05-20",
+          "name": "Hari Wesak",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-06-06",
+          "name": "Awal Muharram",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-06-07",
+          "name": "Hari Keputeraan YDP Agong",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-07-11",
+          "name": "Hari Hol Almarhum Sultan Iskandar",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-08-15",
+          "name": "Maulidur Rasul",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-08-31",
+          "name": "Hari Kebangsaan",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-09-16",
+          "name": "Hari Malaysia",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-10-28",
+          "name": "Deepavali",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        },
+        {
+          "date": "2027-12-25",
+          "name": "Hari Krismas",
+          "sumber": [
+            "jpm-2027-salinan"
+          ]
+        }
+      ],
+      "sekolah": [
+        {
+          "dari": "2027-03-06",
+          "hingga": "2027-03-14",
+          "name": "Cuti Penggal 1",
+          "kumpulan": "B",
+          "sumber": [
+            "ecentral-sekolah-2027"
+          ]
+        },
+        {
+          "dari": "2027-05-22",
+          "hingga": "2027-06-06",
+          "name": "Cuti Pertengahan Tahun",
+          "kumpulan": "B",
+          "sumber": [
+            "ecentral-sekolah-2027"
+          ]
+        },
+        {
+          "dari": "2027-08-28",
+          "hingga": "2027-09-05",
+          "name": "Cuti Penggal 2",
+          "kumpulan": "B",
+          "sumber": [
+            "ecentral-sekolah-2027"
+          ]
+        },
+        {
+          "dari": "2027-10-27",
+          "hingga": "2027-10-27",
+          "name": "Cuti Tambahan KPM",
+          "kumpulan": "B",
+          "sumber": [
+            "ecentral-sekolah-2027"
+          ]
+        },
+        {
+          "dari": "2027-10-29",
+          "hingga": "2027-10-29",
+          "name": "Cuti Tambahan KPM",
+          "kumpulan": "B",
+          "sumber": [
+            "ecentral-sekolah-2027"
+          ]
+        },
+        {
+          "dari": "2027-12-04",
+          "hingga": "2027-12-31",
+          "name": "Cuti Akhir Persekolahan",
+          "kumpulan": "B",
+          "sumber": [
+            "ecentral-sekolah-2027"
+          ]
+        }
+      ]
+    }
+  }
+}
