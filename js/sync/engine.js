@@ -48,9 +48,9 @@ function merge(base, local, remote) {
   throw new Error('Perubahan bercanggah.');
 }
 
-export async function syncOnce({ readLocal, adopt, cloud }) {
+export async function syncOnce({ readLocal, adopt, cloud, pull = (rpc) => rpc('qira_pull') }) {
   const local = await readLocal();
-  const remote = await cloud('qira_pull');
+  const remote = await pull(cloud, local);
   if (!local.dirty) {
     if (remote.revision !== local.revision) await adopt(remote, local, true);
     return 'segerak';

@@ -34,11 +34,11 @@ function save(){
 }
 async function init(){
   try{
-    const [storage,time,holidays,auth,sync,outbox]=await Promise.all([
+    const [storage,time,holidays,auth,sync,outbox,replay]=await Promise.all([
       import("./features/tracker-storage.js"),import("./core/time-kl.js"),import("./core/holidays.js"),
-      import("./auth/session.js"),import("./sync/engine.js"),import("./sync/outbox.js")
+      import("./auth/session.js"),import("./sync/engine.js"),import("./sync/outbox.js"),import("./sync/replay.js")
     ]);
-    trackerModules={...storage,...time,...sync,...outbox};
+    trackerModules={...storage,...time,...sync,...outbox,...replay};
     mon=time.monthKL();
     ownerSession=auth.createSession();
     ownerSession.onLogout(()=>location.reload());
@@ -93,6 +93,7 @@ function syncTracker(){
     .then(count=>count===50?"menunggu":trackerModules.syncOnce({
     readLocal:()=>tracker.readSync(),
     cloud,
+    pull:trackerModules.pullRevisions,
     adopt:async(remote,local,download)=>{
       const snapshot=await tracker.adoptSync(remote,local,download);
       if(download&&snapshot){
