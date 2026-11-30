@@ -132,6 +132,27 @@ export async function openTracker(options) {
   let queue = Promise.resolve();
   return {
     initial: snapshot?.value,
+    readPin: () => app.run(['pin_settings'], 'readonly', tx => tx.get('pin_settings', 'device-pin')),
+    snapshotForRecovery: () => app.run(['snapshots'], 'readonly', async tx => {
+      const before = await tx.get('snapshots', 'before-restore');
+      if (before) return before.value;
+      const daily = (await tx.getAll('snapshots')).filter(row => row.id.startsWith('daily-'));
+      return daily.sort((a,b) => b.id.localeCompare(a.id))[0]?.value;
+    }),
+    writePin: value => app.run(['pin_settings'], 'readwrite', tx => value
+      ? tx.put('pin_settings', { ...value, key: 'device-pin' })
+      : tx.delete('pin_settings', 'device-pin')),
+    async dailySnapshot(date) {
+      const current = await this.readSync();
+      if (!current.value) return;
+      await app.run(['snapshots'], 'readwrite', async tx => {
+        const id = 'daily-' + date;
+        if (await tx.get('snapshots', id)) return;
+        await tx.put('snapshots', { id, date, value: current.value });
+        const daily = (await tx.getAll('snapshots')).filter(row => row.id.startsWith('daily-')).sort((a,b) => a.id.localeCompare(b.id));
+        for (const row of daily.slice(0, -14)) await tx.delete('snapshots', row.id);
+      });
+    },
     paymentStatus: (studentId, month) => queue.then(() => app.payments.statusFor(studentId, month)),
     pendingOperations: limit => queue.then(() => app.run(['sync_outbox'], 'readonly',
       async tx => (await tx.getAllByIndex('sync_outbox', 'status', 'pending')).sort((a, b) => a.seq - b.seq).slice(0, limit))),
@@ -157,18 +178,21 @@ export async function openTracker(options) {
       queue = operation.catch(() => {});
       return operation;
     },
-    persist(value, { remote, local } = {}) {
+    persist(value, { remote, local, restore = false } = {}) {
       const next = structuredClone(value);
       const incomingLedger = next.ledger;
       delete next.ledger;
-      const operation = queue.then(() => app.run([...tables, 'sync_outbox', 'meta'], 'readwrite', async tx => {
+      const operation = queue.then(() => app.run([...tables, 'sync_outbox', 'meta', ...(restore ? ['snapshots'] : [])], 'readwrite', async tx => {
         const existing = await tx.get('meta', KEY);
         if ((existing?.revision ?? 0) !== revision) {
           throw new ConflictError('VIEW_CONFLICT', 'Data berubah di tab lain. Muat semula halaman sebelum meneruskan.');
         }
-        if (remote && revision !== local.localRevision) {
+        if ((remote || restore) && revision !== local.localRevision) {
           throw new ConflictError('SYNC_RETRY', 'Perubahan baharu disimpan. Sync akan cuba lagi.');
         }
+        if (restore && existing) await tx.put('snapshots', { id: 'before-restore', value: {
+          ...existing.value, ledger: await tx.getAll('payments'),
+        } });
         const rows = project(next.state, next.attendance);
         const priorKeys = existing?.keys ?? {};
         for (const [table, records] of Object.entries(rows)) {
@@ -189,10 +213,10 @@ export async function openTracker(options) {
             if (old && !old.deleted_at) await repo.save(tx, repo.stamp({ ...old, deleted_at: app.nowIso() }, old), old, 'delete');
           }
         }
-        if (remote) {
+        if (remote || restore) {
           for (const row of incomingLedger) {
             const old = await tx.get('payments', row.id);
-            if (!old) await pullRepos.payments.save(tx, row, null);
+            if (!old) await (restore ? repos : pullRepos).payments.save(tx, row, null);
             else if (!unchanged(old, row)) throw new ConflictError('LEDGER_CONFLICT', 'Rekod bayaran bercanggah.');
           }
         } else await persistPaymentChanges(app, tx, existing?.value.state, next.state);

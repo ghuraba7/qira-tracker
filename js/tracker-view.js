@@ -3,7 +3,7 @@ const AC=[7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,1
 const DAYS=["Ahad","Isnin","Selasa","Rabu","Khamis","Jumaat","Sabtu"],ORDER=[1,2,3,4,5,6,0];
 let S={students:[],paid:{},fee:100},tab="jadual",sel=null,edit=null,q="",fil="semua",mon="";
 let tracker, trackerModules, holidayIndex, saveQueued=false, committedView, saveNumber=0;
-let ownerSession, syncWork;
+let ownerSession, syncWork, ownerId, backupPreview;
 const calendarNow=()=>{const p=trackerModules?.partsKL();return p?new Date(p.year,p.month-1,p.day,p.hour,p.minute,p.second):new Date()};
 const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const stu=id=>S.students.find(s=>s.id===id),uid=()=>crypto.randomUUID();
@@ -20,6 +20,7 @@ function save(){
     tracker.persist(snapshot).then(()=>{
       committedView=snapshot;
       if(number===saveNumber)stat("✓ Disimpan pada peranti ini");
+      void tracker.dailySnapshot(trackerModules.todayKL()).catch(()=>{});
       void syncTracker();
     },error=>{
       if(number!==saveNumber)return;
@@ -34,16 +35,19 @@ function save(){
 }
 async function init(){
   try{
-    const [storage,time,holidays,auth,sync,outbox,replay]=await Promise.all([
+    const [storage,time,holidays,auth,sync,outbox,replay,backup,pin]=await Promise.all([
       import("./features/tracker-storage.js"),import("./core/time-kl.js"),import("./core/holidays.js"),
-      import("./auth/session.js"),import("./sync/engine.js"),import("./sync/outbox.js"),import("./sync/replay.js")
+      import("./auth/session.js"),import("./sync/engine.js"),import("./sync/outbox.js"),import("./sync/replay.js"),
+      import("./backup/backup.js"),import("./security/pin.js")
     ]);
-    trackerModules={...storage,...time,...sync,...outbox,...replay};
+    trackerModules={...storage,...time,...sync,...outbox,...replay,...backup,...pin};
     mon=time.monthKL();
     ownerSession=auth.createSession();
     ownerSession.onLogout(()=>location.reload());
     const owner=await ownerGate(ownerSession);
-    tracker=await storage.openTracker({name:"qira-v5-owner-"+owner.user.id});
+    ownerId=owner.user.id;
+    tracker=await storage.openTracker({name:"qira-v5-owner-"+ownerId});
+    await unlockDevice();
     if(tracker.initial){S=tracker.initial.state;A=tracker.initial.attendance}
     S.fee=100;
     committedView=structuredClone({state:S,attendance:A});
@@ -56,7 +60,102 @@ async function init(){
     addEventListener("focus",syncTracker);
     setInterval(syncTracker,30000);
     void syncTracker();
+    void tracker.dailySnapshot(time.todayKL()).catch(()=>{});
   }catch(error){stat("⚠ "+error.message);$("#v").textContent="Tracker tidak dapat dibuka. "+error.message}
+}
+async function unlockDevice(){
+  if(!await tracker.readPin())return;
+  const gate=$("#pin-gate"), message=$("#pin-message");
+  gate.addEventListener("cancel",event=>event.preventDefault());
+  gate.showModal();
+  await new Promise(resolve=>{
+    for(const [selector,action] of [
+      ["#pin-unlock-form",async()=>{
+        const stored=await tracker.readPin();
+        if(!stored)return true;
+        const result=await trackerModules.checkPin($("#pin-unlock").value,stored);
+        await tracker.writePin(result.stored);
+        if(!result.ok)message.textContent=result.stored.until>Date.now()?"Tunggu sebelum cuba lagi.":"PIN tidak sepadan.";
+        return result.ok;
+      }],
+      ["#pin-reset-form",async()=>{
+        await ownerSession.reauthenticate($("#pin-reset-password").value);
+        await tracker.writePin(null);
+        return true;
+      }]
+    ]){
+      const form=$(selector);
+      form.onsubmit=async event=>{
+        event.preventDefault();
+        if(gate.dataset.busy)return;
+        gate.dataset.busy="1";
+        try{
+          const ok=await action();
+          form.reset();
+          if(ok){gate.close();resolve()}
+        }catch{message.textContent="Pengesahan gagal. Semak sambungan atau kata laluan."}
+        finally{delete gate.dataset.busy}
+      };
+    }
+  });
+}
+async function setDevicePin(){
+  const message=$("#device-pin-status");
+  try{
+    const pin=await trackerModules.createPin($("#device-pin-new").value);
+    await ownerSession.reauthenticate($("#device-pin-password").value);
+    await tracker.writePin(pin);
+    $("#device-pin-new").value="";$("#device-pin-password").value="";
+    message.textContent="PIN disimpan. Klik Kunci sekarang untuk menguji.";
+  }catch(error){message.textContent=error.message}
+}
+async function lockDevice(){
+  if(await tracker.readPin())location.reload();
+  else $("#device-pin-status").textContent="Tetapkan PIN dulu.";
+}
+async function exportBackup(){
+  try{
+    const current=await tracker.readSync();
+    const data=current.value??{state:{students:[],paid:{},fee:100},attendance:{},ledger:[]};
+    const report=await trackerModules.createBackup(data,{ownerId,exportedAt:trackerModules.nowKL().iso});
+    await dl("QIRA-Sandaran-"+trackerModules.todayKL()+".json",JSON.stringify(report,null,2));
+  }catch(error){$("#backup-status").textContent=error.message}
+}
+async function exportRecoverySnapshot(){
+  try{
+    const data=await tracker.snapshotForRecovery();
+    if(!data)throw new Error("Belum ada salinan pemulihan automatik pada peranti ini.");
+    const report=await trackerModules.createBackup(data,{ownerId,exportedAt:trackerModules.nowKL().iso});
+    await dl("QIRA-Salinan-Pemulihan-"+trackerModules.todayKL()+".json",JSON.stringify(report,null,2));
+  }catch(error){$("#backup-status").textContent=error.message}
+}
+async function previewBackup(input){
+  backupPreview=null;
+  $("#backup-restore").hidden=true;
+  const file=input.files[0];
+  if(!file)return;
+  try{
+    if(file.size>trackerModules.MAX_BACKUP)throw new Error("Fail melebihi had 10 MB.");
+    const backup=await trackerModules.readBackup(await file.text(),ownerId);
+    const current=await tracker.readSync();
+    const value=trackerModules.mergeBackup(current.value,backup.data);
+    backupPreview={current,value};
+    $("#backup-status").textContent="Sandaran sah: "+backup.counts.students+" pelajar dan "+backup.counts.ledger+" rekod lejar. Sahkan untuk gabung.";
+    $("#backup-restore").hidden=false;
+  }catch(error){$("#backup-status").textContent=error.message}
+}
+async function restoreBackup(){
+  if(!backupPreview)return;
+  const {current,value}=backupPreview;
+  backupPreview=null;
+  $("#backup-restore").hidden=true;
+  try{
+    const next=await tracker.persist(value,{restore:true,local:current});
+    committedView=structuredClone(next);S=next.state;A=next.attendance;edit=null;
+    render();
+    $("#backup-status").textContent="Sandaran dipulihkan pada peranti ini.";
+    void syncTracker();
+  }catch(error){$("#backup-status").textContent=error.message}
 }
 async function ownerGate(auth){
   const form=$("#owner-login"), status=$("#owner-message");
@@ -464,7 +563,7 @@ if(!c.querySelector("details")){const bln=`${MN[+mon.slice(5)-1]} ${mon.slice(0,
 /* --- alat: eksport, sandaran, cuti, arkib, PIN (3,4,6,9,10) --- */
 const csv=r=>"\ufeff"+r.map(x=>x.map(c=>`"${String(c==null?"":c).replace(/"/g,'""')}"`).join(",")).join("\r\n");
 async function dl(name,data){
-  const type=name.endsWith(".csv")?"text/csv;charset=utf-8":"application/pdf";
+  const type=name.endsWith(".csv")?"text/csv;charset=utf-8":name.endsWith(".json")?"application/json":"application/pdf";
   const url=URL.createObjectURL(new Blob([data],{type}));
   const link=document.createElement("a");link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -477,10 +576,10 @@ dl(`Kehadiran-${mkey()}.csv`,csv([["Bil","Nama",...ds.map(d=>`${d.getDate()} ${M
 
 function closeTl(){$("#tl").classList.remove("on")}
 function openTools(){const h=S.hol||{},ar=S.students.filter(s=>s.arch);
-$("#tlb").innerHTML=`<div class="tg"><b>Eksport &amp; sandaran</b><button class="btn s sm" onclick="exY()">Yuran ${MN[+mon.slice(5)-1]} (Excel/CSV)</button><button class="btn s sm" onclick="exK()">Kehadiran ${MN[vmn]} (Excel/CSV)</button></div>
+$("#tlb").innerHTML=`<div class="tg"><b>Eksport &amp; sandaran</b><button class="btn s sm" onclick="exY()">Yuran ${MN[+mon.slice(5)-1]} (Excel/CSV)</button><button class="btn s sm" onclick="exK()">Kehadiran ${MN[vmn]} (Excel/CSV)</button><button class="btn s sm" onclick="exportBackup()">Muat turun sandaran JSON</button><button class="btn s sm" onclick="exportRecoverySnapshot()">Muat turun salinan pemulihan</button><label for="backup-input">Pilih sandaran</label><input id="backup-input" type="file" accept=".json,application/json" onchange="previewBackup(this)"><button id="backup-restore" class="btn s sm" onclick="restoreBackup()" hidden>Gabung sandaran</button><div id="backup-status" class="mu" role="status"></div></div>
 <div class="tg"><b>Cuti / tiada kelas</b><div class="row"><input id="class-holiday-date" type="date"><input id="class-holiday-reason" maxlength="100" placeholder="Sebab (cth. Hari Raya)"></div><button class="btn s sm" onclick="addHol($('#class-holiday-date').value,$('#class-holiday-reason').value)">Tambah cuti</button>${Object.keys(h).sort().map(d=>`<div class="item"><div>${esc(d)} <span class="mu">${esc(h[d])}</span></div><button class="btn d sm" onclick="delHol('${d}')">Buang</button></div>`).join("")}</div>
 <div class="tg"><b>Arkib pelajar (${ar.length})</b>${ar.map(s=>`<div class="item"><div>${esc(s.name)}</div><button class="btn s sm" onclick="unarc('${s.id}')">Pulihkan</button></div>`).join("")||'<div class="mu">Tiada pelajar diarkibkan.</div>'}</div>
-<div class="tg"><b>Kunci PIN</b><div class="mu">Kunci peranti disediakan dalam fasa keselamatan.</div></div>
+<div class="tg"><b>Kunci PIN</b><label for="device-pin-new">PIN 6 digit</label><input id="device-pin-new" type="password" inputmode="numeric" maxlength="6"><label for="device-pin-password">Kata laluan akaun QIRA</label><input id="device-pin-password" type="password" autocomplete="current-password"><button class="btn s sm" onclick="setDevicePin()">Tetapkan PIN</button> <button class="btn s sm" onclick="lockDevice()">Kunci sekarang</button><div id="device-pin-status" class="mu" role="status"></div></div>
 <div class="tg"><b>Pasang di skrin utama</b><div class="mu">iPhone: butang Kongsi → Tambah ke Skrin Utama. Android (Chrome): menu ⋮ → Tambah ke skrin utama / Pasang app.</div></div><div class="mu" style="text-align:center;margin-top:8px">Versi ${VER}</div>`;$("#tl").classList.add("on")}
 
 

@@ -31,6 +31,15 @@ export function createSession({ storage = localStorage, fetcher = fetch } = {}) 
     async login(email, password) {
       return remember(await request('/auth/v1/token?grant_type=password', { email, password }));
     },
+    async reauthenticate(password) {
+      const actor = session?.user;
+      if (!actor?.email) throw new Error('Log masuk semula untuk sahkan akaun.');
+      const next = await request('/auth/v1/token?grant_type=password', { email: actor.email, password });
+      if (next?.user?.id !== actor.id || session?.user?.id !== actor.id || !storage.getItem(key)) {
+        throw new Error('Akaun QIRA berubah. Log masuk semula.');
+      }
+      remember(next);
+    },
     restore() {
       try { session = JSON.parse(storage.getItem(key)); } catch { clear(); }
       return session?.user?.id ? session : null;

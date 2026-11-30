@@ -271,6 +271,23 @@ details>summary{list-style:none}details>summary::-webkit-details-marker{display:
 </svg><div class="ttl" style="display:none"><svg class="ch cb" viewBox="0 0 100 96" aria-hidden="true"><g stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M76 40c9 4 12 14 8 25-4-3-8-4-12-4z" fill="#fffaf0"/><ellipse cx="50" cy="54" rx="29" ry="26" fill="#f8d9bd"/><circle cx="21" cy="57" r="5" fill="#f8d9bd"/><circle cx="79" cy="57" r="5" fill="#f8d9bd"/><path d="M24 42c0-18 12-28 26-28s26 10 26 28z" fill="#fffaf0"/><path d="M20 44c10-9 50-9 60 0-2 7-8 9-14 8-10-3-22-3-32 0-6 1-12-1-14-8z" fill="#ffe9a8"/><path d="M34 38c3 5 3 9 2 12M50 35c1 5 1 10 0 14M64 38c-3 5-3 9-2 12" fill="none" stroke-width="2"/></g><g fill="#2b2b2b"><ellipse cx="39" cy="60" rx="3.6" ry="4.6"/><ellipse cx="61" cy="60" rx="3.6" ry="4.6"/></g><g fill="#fff"><circle cx="40.3" cy="58.3" r="1.4"/><circle cx="62.3" cy="58.3" r="1.4"/></g><circle cx="31" cy="68" r="4" fill="#f5a3a3" opacity=".7"/><circle cx="69" cy="68" r="4" fill="#f5a3a3" opacity=".7"/><path d="M44 70q6 5 12 0" fill="none" stroke="#2b2b2b" stroke-width="2.6" stroke-linecap="round"/><g stroke="#2b2b2b" stroke-width="3" fill="#f8d9bd"><circle cx="28" cy="88" r="7"/><circle cx="72" cy="88" r="7"/></g><path d="M10 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffc83d" stroke="#2b2b2b" stroke-width="1.5"/></svg><svg class="ch cg" viewBox="0 0 100 96" aria-hidden="true"><g stroke="#2b2b2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M50 10C26 10 14 28 15 52c1 22 8 32 12 36h46c4-4 11-14 12-36C86 28 74 10 50 10z" fill="#f4a9bc"/><ellipse cx="50" cy="54" rx="24" ry="21" fill="#f8d9bd"/><path d="M26 60c8 4 40 4 48 0 0 14-8 22-24 22S26 74 26 60z" fill="#e8869f"/><path d="M26 48c2-14 12-20 24-20s22 6 24 20c-8-8-16-12-24-12s-16 4-24 12z" fill="#f4a9bc"/></g><g fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round"><path d="M33 54q5-7 11 0"/><path d="M56 54q5-7 11 0"/></g><circle cx="30" cy="58" r="3" fill="#f5a3a3" opacity=".8"/><circle cx="70" cy="58" r="3" fill="#f5a3a3" opacity=".8"/><g stroke="#2b2b2b" stroke-width="3" fill="#f8d9bd"><circle cx="28" cy="88" r="7"/><circle cx="72" cy="88" r="7"/></g><path d="M90 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffc83d" stroke="#2b2b2b" stroke-width="1.5"/></svg><h1>Kelas Mengaji Ustaz Farid</h1></div><div class="sub" id="sum"></div></header>
 <nav id="nav"></nav>
 <main id="v"></main>
+<dialog id="pin-gate" class="card" style="max-width:92vw;width:380px;color:var(--tx);background:var(--card)">
+  <h2>Kunci peranti QIRA</h2>
+  <form id="pin-unlock-form">
+    <label for="pin-unlock">PIN 6 digit</label>
+    <input id="pin-unlock" type="password" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required>
+    <button type="submit" class="btn">Buka kunci</button>
+  </form>
+  <details>
+    <summary>Lupa PIN</summary>
+    <form id="pin-reset-form">
+      <label for="pin-reset-password">Kata laluan akaun QIRA</label>
+      <input type="password" id="pin-reset-password" autocomplete="current-password" required>
+      <button type="submit" class="btn s">Sahkan dan buang PIN</button>
+    </form>
+  </details>
+  <p id="pin-message" role="status"></p>
+</dialog>
 <form id="owner-login" class="card" hidden style="max-width:420px;margin:1rem auto;padding:1rem">
   <h2>Log masuk QIRA</h2>
   <label for="owner-email">E-mel</label>
