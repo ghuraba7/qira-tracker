@@ -128,10 +128,17 @@ export async function openTracker(options) {
   const snapshot = await app.run(['meta'], 'readonly', tx => tx.get('meta', KEY));
   let revision = snapshot?.revision ?? 0;
   const repos = Object.fromEntries(tables.map(table => [table, new EntityRepo(app, table)]));
+  const pullRepos = Object.fromEntries(tables.map(table => [table, new EntityRepo(app, table, { synced: false })]));
   let queue = Promise.resolve();
   return {
     initial: snapshot?.value,
     paymentStatus: (studentId, month) => queue.then(() => app.payments.statusFor(studentId, month)),
+    pendingOperations: limit => queue.then(() => app.run(['sync_outbox'], 'readonly',
+      async tx => (await tx.getAllByIndex('sync_outbox', 'status', 'pending')).sort((a, b) => a.seq - b.seq).slice(0, limit))),
+    acknowledgeOperation: (seq, id) => app.run(['sync_outbox'], 'readwrite', async tx => {
+      const row = await tx.get('sync_outbox', seq);
+      if (row?.op_id === id) await tx.delete('sync_outbox', seq);
+    }),
     readSync() {
       return queue.then(() => app.run(['meta', 'payments'], 'readonly', async tx => {
         const entry = await tx.get('meta', KEY);
@@ -166,7 +173,7 @@ export async function openTracker(options) {
         const priorKeys = existing?.keys ?? {};
         for (const [table, records] of Object.entries(rows)) {
           if (table === 'payments') continue;
-          const repo = repos[table];
+          const repo = (remote ? pullRepos : repos)[table];
           for (const [id, fields] of records) {
             const old = await tx.get(table, id);
             if (unchanged(old, fields) || (table === 'reading_events' && old)) continue;
@@ -185,7 +192,7 @@ export async function openTracker(options) {
         if (remote) {
           for (const row of incomingLedger) {
             const old = await tx.get('payments', row.id);
-            if (!old) await repos.payments.save(tx, row, null);
+            if (!old) await pullRepos.payments.save(tx, row, null);
             else if (!unchanged(old, row)) throw new ConflictError('LEDGER_CONFLICT', 'Rekod bayaran bercanggah.');
           }
         } else await persistPaymentChanges(app, tx, existing?.value.state, next.state);

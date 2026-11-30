@@ -34,11 +34,11 @@ function save(){
 }
 async function init(){
   try{
-    const [storage,time,holidays,auth,sync]=await Promise.all([
+    const [storage,time,holidays,auth,sync,outbox]=await Promise.all([
       import("./features/tracker-storage.js"),import("./core/time-kl.js"),import("./core/holidays.js"),
-      import("./auth/session.js"),import("./sync/engine.js")
+      import("./auth/session.js"),import("./sync/engine.js"),import("./sync/outbox.js")
     ]);
-    trackerModules={...storage,...time,...sync};
+    trackerModules={...storage,...time,...sync,...outbox};
     mon=time.monthKL();
     ownerSession=auth.createSession();
     ownerSession.onLogout(()=>location.reload());
@@ -88,9 +88,11 @@ async function ownerGate(auth){
 function syncTracker(){
   if(!tracker||syncWork||saveQueued)return syncWork;
   const indicator=$("#sync-status");
-  syncWork=trackerModules.syncOnce({
+  const cloud=trackerModules.createCloud({session:ownerSession});
+  syncWork=trackerModules.flushOutbox({pending:tracker.pendingOperations,acknowledge:tracker.acknowledgeOperation,cloud})
+    .then(count=>count===50?"menunggu":trackerModules.syncOnce({
     readLocal:()=>tracker.readSync(),
-    cloud:trackerModules.createCloud({session:ownerSession}),
+    cloud,
     adopt:async(remote,local,download)=>{
       const snapshot=await tracker.adoptSync(remote,local,download);
       if(download&&snapshot){
@@ -99,8 +101,8 @@ function syncTracker(){
         render();
       }
     }
-  }).then(result=>{
-    indicator.textContent=result==="konflik"?"Konflik sync. Salinan peranti dan awan dikekalkan.":"Sync selesai";
+  })).then(result=>{
+    indicator.textContent=result==="konflik"?"Konflik sync. Salinan peranti dan awan dikekalkan.":result==="menunggu"?"Outbox sedang dihantar. Tekan Sync sekarang untuk sambung.":"Sync selesai";
   }).catch(()=>{
     indicator.textContent="Sync belum selesai. Rekod tempatan kekal.";
   }).finally(()=>{syncWork=null});
