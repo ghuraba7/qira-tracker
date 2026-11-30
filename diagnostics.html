@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnostik V5 (Fasa 2)</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px}input{width:100%;padding:10px;margin:4px 0 12px;box-sizing:border-box}button{padding:10px 16px;font-size:16px}ul{padding:0;list-style:none}li{padding:8px 10px;margin:6px 0;border-radius:8px;background:#f2f2f7}li.pass b{color:#0a7d4f}li.warn b{color:#b36b00}li.fail b{color:#c0152b}small{color:#555}</style></head>
+<body>
+<h1>Diagnostik V5 (Fasa 2)</h1>
+<p>Halaman ini bukan antaramuka aplikasi. Ia hanya menyemak persekitaran dan kebolehcapaian Supabase daripada hos ini.</p>
+<h2>1. Keupayaan pelayar</h2><p id="kl"></p><ul id="cap"></ul>
+<h2>2. Ujian IndexedDB (pangkalan ujian berasingan)</h2><button id="dbtest">Jalankan ujian IndexedDB</button><p id="dbout"></p>
+<h2>3. Kebolehcapaian Supabase</h2>
+<p id="cfg"></p>
+<label>URL projek (https://xxxx.supabase.co)<input id="url" autocomplete="off"></label>
+<label>Kunci AWAM (anon atau sb_publishable_...). JANGAN tampal kunci service_role/secret.<input id="key" autocomplete="off"></label>
+<button id="run">Jalankan semakan Supabase</button><p id="sum"></p><ul id="out"></ul>
+<script type="module" src="js/diagnostics/page.js"></script>
+</body></html>
