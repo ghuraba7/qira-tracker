@@ -1,0 +1,57 @@
+/* Reka bentuk ini terpakai pada tab Jadual. */
+body:has(#v[data-t="jadual"]) {
+  --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;--ac:#123c32;--ac2:#e8eee9;--on:#fff;--gold:#d6b875;--goldbg:#f6edd8;
+  background:var(--bg);color:var(--tx);font-family:"Century Gothic",Futura,Aptos,system-ui,sans-serif;
+}
+.qira-agenda-brand{display:none}
+body:has(#v[data-t="jadual"]) #sb header{background:#fff;text-align:left;padding:16px 66px 15px 20px;border-bottom:1px solid var(--bd);margin:0;max-width:none}
+body:has(#v[data-t="jadual"]) #sb header>:is(.bis,.logo,.ver){display:none}
+body:has(#v[data-t="jadual"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32}
+.qira-agenda-brand img{width:32px;height:40px;object-fit:contain}
+.qira-agenda-brand strong{display:block;font-size:22px;line-height:1;letter-spacing:.22em}
+.qira-agenda-brand small{display:block;font-size:12px;color:#775c27;margin-top:3px}
+body:has(#v[data-t="jadual"]) #owner-actions{position:relative!important;inset:auto!important;z-index:auto!important;margin:10px 16px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+body:has(#v[data-t="jadual"]) #owner-actions[hidden]{display:none}
+body:has(#v[data-t="jadual"]) #nav{background:white;border-color:#dfe5df;box-shadow:none}
+body:has(#v[data-t="jadual"]) #nav .hl,body:has(#v[data-t="jadual"]) #nav .bb{display:none}
+body:has(#v[data-t="jadual"]) #nav button{color:#586860}
+body:has(#v[data-t="jadual"]) #nav button.on{background:#123c32;color:white;border-radius:12px}
+#v[data-t="jadual"]{column-count:initial;display:block;padding-top:24px}
+#v[data-t="jadual"] .agenda-heading{margin:0 0 18px}
+.agenda-heading h1{font-size:clamp(40px,5vw,58px);letter-spacing:-.055em;line-height:1;color:#123c32;margin:0 0 7px}
+.agenda-heading p{color:#586860;margin:0}
+#v[data-t="jadual"] :is(.agenda-week,.agenda-controls){border:1px solid var(--bd);box-shadow:none;border-radius:19px;margin-bottom:14px}
+.agenda-week-top,.agenda-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.agenda-week-actions{display:flex;gap:5px}
+.agenda-week-actions button,.agenda-dates button{font:inherit;color:#123c32;border:1px solid #dfe5df;background:#fff;border-radius:10px;cursor:pointer}
+.agenda-week-actions button{padding:6px 9px;min-height:36px}
+.agenda-dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.agenda-dates button{min-width:0;min-height:60px;padding:6px 0 10px;background:#f4f5f1;position:relative}
+.agenda-dates span,.agenda-dates strong{display:block}
+.agenda-dates span{font-size:12px}.agenda-dates strong{font-size:19px;line-height:1.2}
+.agenda-dates button[aria-pressed="true"]{color:#fff;background:#123c32;border-color:#123c32}
+.agenda-dates i{position:absolute;width:4px;height:4px;left:calc(50% - 2px);bottom:5px;background:#98723b;border-radius:50%}
+.agenda-dates button[aria-pressed="true"] i{background:#d6b875}
+.agenda-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.48fr);gap:18px;align-items:start}
+.agenda-label h2{margin:0;font-size:21px}.agenda-label span{color:#586860;font-size:14px}
+.agenda-sessions .dg[hidden],.agenda-empty[hidden]{display:none!important}
+.agenda-sessions .dg>.card:has(.agenda-session){padding:0;background:none;box-shadow:none;border:0}
+.agenda-sessions .agenda-session{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;gap:10px;background:white;border:1px solid #dfe5df;border-radius:16px;padding:13px;margin-bottom:8px}
+.agenda-avatar{width:38px;height:38px;border-radius:11px;background:#e8eee9;color:#123c32;display:grid;place-items:center;font-size:13px;font-weight:750}
+.agenda-session button[onclick^="go('bacaan'"]{background:#123c32;color:white}
+.agenda-summary{background:#123c32;color:white;border-radius:19px;padding:17px}
+.agenda-summary h2{font-size:16px;margin:0 0 10px}.agenda-summary dl{margin:0}
+.agenda-summary dl div{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #ffffff38;padding:7px 0;font-size:14px}
+.agenda-summary dd{color:#d6b875;font-size:19px;font-weight:700;margin:0}
+#v[data-t="jadual"] :focus-visible{outline:2px solid #98723b;outline-offset:2px}
+@media(max-width:899px){
+  .agenda-grid{grid-template-columns:minmax(0,1fr)}
+  #v[data-t="jadual"]{padding-bottom:105px}
+  body:has(#v[data-t="jadual"]) #nav{box-sizing:border-box;width:min(100%,480px);padding:5px;gap:2px;border-radius:14px}
+  body:has(#v[data-t="jadual"]) #nav button{min-width:0;padding:5px 1px;flex-direction:column;gap:2px}
+  body:has(#v[data-t="jadual"]) #nav button span{display:block;font-size:10px;line-height:1.1;text-align:center;white-space:normal}
+}
+@media(min-width:900px){
+  body:has(#v[data-t="jadual"]) #sb{background:#fff;padding-top:0}
+  body:has(#v[data-t="jadual"]) #owner-actions{margin-left:286px;margin-right:20px}
+}

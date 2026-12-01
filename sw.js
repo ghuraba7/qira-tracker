@@ -1,10 +1,11 @@
 // Tukar versi ini setiap kali fail aplikasi dalam senarai ini dikemas kini.
 const scope = self.registration.scope;
 const prefix = 'qira-shell:' + scope + ':';
-const cacheName = prefix + '7fc27a644324';
+const cacheName = prefix + 'd1087f912f16';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
+  'agenda.css',
   'manifest.webmanifest',
   'icons/qira-192.png',
   'icons/qira-512.png',

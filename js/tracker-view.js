@@ -681,7 +681,103 @@ S.students.filter(s=>!s.arch&&pend.some(r=>r.sid===s.id)).forEach(s=>{h+=`<div c
 if(!pend.length)h+='<div class="mu">Tiada. Semua sesi tak hadir dah dijadualkan ganti.</div>';
 h+=`</div><div class="card gnv"><b>Ganti dijadualkan (${sch.length})</b>`+(sch.map(r=>{const s=S.students.find(x=>x.id===r.sid);if(!s)return"";const g=got(r.sid,r.rd),st=g?'<span class="tag">✓ Selesai</span>':r.rd<t0?'<span class="tag bad">Belum hadir</span>':'<span class="tag abs">Akan datang</span>';
 return `<div class="item"><div><div class="nm">${esc(s.name)}</div><div class="mu">${fd(r.rd)}, ${esc(tm({time:r.rt,end:r.re}))} · ganti ${fd(r.orig)}</div></div><div style="text-align:right">${st}<br><button class="btn s sm" style="margin-top:4px" onclick="gnOpen('${r.id}')">Ubah</button> <button class="btn d sm" style="margin-top:4px" onclick="gnCancel('${r.id}')">Batal ganti</button></div></div>`}).join("")||'<div class="mu">Belum ada.</div>')+"</div>";return h}
-const jd4=jadual;jadual=async function(){await jd4();await gnDec()};
+// Hias paparan selepas senarai, cuti dan kelas ganti selesai dirender.
+let agendaDate = null;
+
+function selectAgendaWeek(offset) {
+  const monday = offset === 0 ? mon0() : addD(weeksOf(vy, vmn)[vw], offset * 7);
+  const thursday = addD(monday, 3);
+  vy = thursday.getFullYear();
+  vmn = thursday.getMonth();
+  vw = weeksOf(vy, vmn).findIndex(week => iso(week) === iso(monday));
+  agendaDate = iso(offset === 0 ? calendarNow() : monday);
+  render();
+}
+
+function decorateAgenda() {
+  const main = $("#v");
+  const controls = main.querySelector(":scope > .card:first-child");
+  if (main.dataset.t !== "jadual" || !controls || controls.classList.contains("agenda-controls")) return;
+  const monday = weeksOf(vy, vmn)[vw];
+  if (!monday) return;
+  const dates = Array.from({length: 7}, (_, index) => addD(monday, index));
+  const today = iso(calendarNow());
+  const days = new Map([...main.querySelectorAll(":scope > .dg[data-ds]")].map(day => [day.dataset.ds, day]));
+  if (!dates.some(date => iso(date) === agendaDate)) {
+    agendaDate = dates.some(date => iso(date) === today) ? today : iso(monday);
+  }
+  const dateLabel = date => `${DAYS[date.getDay()]}, ${date.getDate()} ${MN[date.getMonth()]} ${date.getFullYear()}`;
+  controls.classList.add("agenda-controls");
+  controls.insertAdjacentHTML("beforebegin", '<div class="agenda-heading"><h1>Jadual</h1><p></p></div>');
+  const subtitle = main.querySelector(".agenda-heading p");
+  if (jcal || jgn) {
+    subtitle.textContent = `${MN[vmn]} ${vy}`;
+    return;
+  }
+
+  const week = document.createElement("section");
+  week.className = "card agenda-week";
+  week.setAttribute("aria-label", "Jadual minggu");
+  week.innerHTML = `<div class="agenda-week-top"><strong>${ts(monday)} – ${ts(dates[6])}</strong>
+    <div class="agenda-week-actions"><button type="button" onclick="selectAgendaWeek(-1)" aria-label="Minggu sebelumnya">‹</button>
+    <button type="button" onclick="selectAgendaWeek(0)">Hari ini</button>
+    <button type="button" onclick="selectAgendaWeek(1)" aria-label="Minggu seterusnya">›</button></div></div>
+    <div class="agenda-dates">${dates.map(date => {
+      const key = iso(date);
+      const day = DAYS[date.getDay()];
+      return `<button type="button" data-date="${key}" aria-label="${dateLabel(date)}" aria-pressed="false"><span>${day.slice(0,3)}</span><strong>${date.getDate()}</strong>${days.has(key) ? '<i aria-hidden="true"></i>' : ''}</button>`;
+    }).join("")}</div>`;
+  controls.before(week);
+
+  const grid = document.createElement("div");
+  grid.className = "agenda-grid";
+  grid.innerHTML = '<section class="agenda-sessions"><div class="agenda-label"><h2></h2><span></span></div><p class="card agenda-empty"></p></section><section class="agenda-summary"><h2>Ringkasan hari dipilih</h2><dl></dl></section>';
+  controls.after(grid);
+  const sessions = grid.querySelector(".agenda-sessions");
+  days.forEach(day => sessions.append(day));
+  const empty = grid.querySelector(".agenda-empty");
+  const previousEmpty = [...main.children].find(node => node.classList.contains("card") && node.classList.contains("mu"));
+  const emptyText = previousEmpty?.textContent || "Tiada sesi dijadualkan.";
+  previousEmpty?.remove();
+
+  sessions.querySelectorAll(".dg .item").forEach(item => {
+    const name = item.querySelector(".nm");
+    if (!name) return;
+    item.classList.add("agenda-session");
+    const avatar = document.createElement("span");
+    avatar.className = "agenda-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = name.textContent.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("");
+    item.prepend(avatar);
+  });
+
+  function showDate(key) {
+    agendaDate = key;
+    const day = days.get(key);
+    const date = dates.find(candidate => iso(candidate) === key);
+    const cards = day ? [...day.querySelectorAll(".agenda-session")] : [];
+    const completed = cards.filter(item => item.querySelector(".ck.on")).length;
+    const absent = cards.filter(item => item.classList.contains("ab")).length;
+    subtitle.textContent = dateLabel(date);
+    grid.querySelector(".agenda-label h2").textContent = key === today ? "Sesi hari ini" : `Sesi ${DAYS[date.getDay()]}`;
+    grid.querySelector(".agenda-label span").textContent = `${cards.length} sesi`;
+    grid.querySelector("dl").innerHTML = `<div><dt>Dijadualkan</dt><dd>${cards.length}</dd></div>
+      <div><dt>Dah baca</dt><dd>${completed}</dd></div>
+      <div><dt>Tak hadir</dt><dd>${absent}</dd></div>
+      <div><dt>Belum ditanda</dt><dd>${cards.length-completed-absent}</dd></div>`;
+    empty.textContent = emptyText;
+    empty.hidden = Boolean(day);
+    days.forEach((section, dayKey) => { section.hidden = dayKey !== key });
+    week.querySelectorAll("[data-date]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.date === key)));
+  }
+  week.addEventListener("click", event => {
+    const button = event.target.closest("[data-date]");
+    if (button) showDate(button.dataset.date);
+  });
+  showDate(agendaDate);
+}
+
+const jd4=jadual;jadual=async function(){await jd4();await gnDec();decorateAgenda()};
 /* --- tab Uzur Syar'ie --- */
 IC.uzur='<path d="M6 4h11a1 1 0 011 1v14a1 1 0 01-1 1H6z"/><path d="M6 4v16M10 8h5M10 12h5"/>';
 const UZS=[["Kisah Nabi Adam a.s.","Kisah Al-Quran"],["Kisah Nabi Nuh a.s.","Kisah Al-Quran"],["Kisah Nabi Ibrahim a.s.","Kisah Al-Quran"],["Kisah Nabi Yusuf a.s.","Kisah Al-Quran"],["Kisah Nabi Musa a.s.","Kisah Al-Quran"],["Kisah Ashabul Kahfi","Kisah Al-Quran"],["Kelahiran Nabi Muhammad SAW","Sirah"],["Peristiwa Hijrah","Sirah"]];
