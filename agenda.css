@@ -255,3 +255,21 @@ html:root{background:#fff;color-scheme:light}
   #v .agenda-session>div:last-child :is(button,.ck){margin:0!important}
   #v .agenda-session>div:last-child>.tag:first-child{margin-right:auto}
 }
+
+/* Equal fee fields and a compact, pinned name column in the monthly ledger. */
+#v .fees-controls>.row:first-child{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;
+}
+#v .fees-controls>.row:first-child input{
+  display:block;box-sizing:border-box;width:100%;min-width:0;height:46px;
+  padding:8px;border:1px solid #dfe5df;border-radius:10px;font-size:clamp(13px,3.7vw,16px);
+}
+#v .fees-controls input[type="month"]::-webkit-date-and-time-value{text-align:left;margin:0}
+#v .records-monthly .mx{width:100%;min-width:max(100%,380px);table-layout:fixed}
+#v .records-monthly .mx :is(th,td){white-space:normal;text-align:center;padding:7px 4px;font-size:12px}
+#v .records-monthly .mx :is(th,td):first-child{width:30px}
+#v .records-monthly .mx :is(th,td):nth-child(2){
+  position:sticky;left:0;z-index:1;width:105px;text-align:left;
+  background:#fff;overflow-wrap:anywhere;box-shadow:1px 0 #dfe5df;
+}
+#v .records-monthly .av{display:none}
