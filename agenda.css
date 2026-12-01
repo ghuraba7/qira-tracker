@@ -85,14 +85,14 @@ body:has(#v[data-t="pelajar"]) .qira-agenda-brand{display:flex;align-items:cente
 @media(min-width:900px){
 }
 
-body:has(#v[data-t="bacaan"]) {
+body:has(#v:is([data-t="bacaan"],[data-t="surahs"],[data-t="ayat"])) {
   --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;
   --ac:#123c32;--ac2:#e8eee9;--on:#fff;
   background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;
 }
-body:has(#v[data-t="bacaan"]) #sb header>:is(.bis,.logo,.ver){display:none}
-body:has(#v[data-t="bacaan"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
-body:has(#v[data-t="bacaan"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
+body:has(#v:is([data-t="bacaan"],[data-t="surahs"],[data-t="ayat"])) #sb header>:is(.bis,.logo,.ver){display:none}
+body:has(#v:is([data-t="bacaan"],[data-t="surahs"],[data-t="ayat"])) #sb header{padding:14px 66px 14px 20px;background:#fff}
+body:has(#v:is([data-t="bacaan"],[data-t="surahs"],[data-t="ayat"])) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
 #v .reading-title{font-size:30px;margin:0 0 12px;text-align:left}
 #v .reading-list{display:grid;gap:8px;margin-top:12px}
 #v .reading-card{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dfe5df;border-radius:14px;padding:8px 10px}
@@ -200,3 +200,20 @@ body:has(#owner-login:not([hidden])) #owner-actions{display:none!important}
 #tlb #owner-actions[hidden]{display:none!important}
 .records-student .record-action{min-height:36px}
 body > #owner-actions{display:none!important}
+
+
+#v:is([data-t="surahs"],[data-t="ayat"]) .card{border:1px solid #dfe5df;border-radius:16px}
+#v .reading-detail-grid{display:grid;gap:8px;margin-top:10px}
+#v[data-t="surahs"] .reading-detail-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+#v[data-t="ayat"] .reading-detail-grid{grid-template-columns:repeat(auto-fill,minmax(42px,1fr))}
+#v .reading-detail-grid button{min-height:44px;border:1px solid #dfe5df;border-radius:10px;font:600 14px system-ui,sans-serif;color:#123c32;background:#f4f5f1}
+#v .reading-detail-grid button[hidden]{display:none!important}
+#v .reading-detail-grid :is(.g,.o){background:#123c32;color:white;border-color:#123c32}
+#v .reading-detail-grid .y{background:#f6ecd4;color:#654919}
+
+html{background:#fff;color-scheme:light}
+body{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+@media(max-width:899px){
+  body:has(#v[data-t]){background:#fff}
+  #v[data-t]{background:#f4f5f1;padding-bottom:max(100px,calc(86px + env(safe-area-inset-bottom,0px)))}
+}

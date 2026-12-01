@@ -1006,3 +1006,43 @@ uzur = function () {
   ltz = null;
 };
 
+
+function styleReadingDetail(kind) {
+  const view = $("#v");
+  view.dataset.readingDetail = kind;
+  const grid = view.querySelector(kind === "surah" ? ".gr" : ".ag");
+  if (!grid) return;
+  grid.classList.add("reading-detail-grid");
+  for (const cell of [...grid.children]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = cell.className;
+    button.innerHTML = cell.innerHTML;
+    button.setAttribute("onclick", cell.getAttribute("onclick"));
+    cell.replaceWith(button);
+  }
+  if (kind === "ayat") return;
+  const search = document.createElement("input");
+  search.type = "search";
+  search.placeholder = "Cari nama atau nombor surah";
+  search.setAttribute("aria-label", search.placeholder);
+  search.oninput = () => {
+    const term = search.value.trim().toLowerCase();
+    [...grid.children].forEach((button, index) => {
+      button.hidden = !SN[index].toLowerCase().includes(term) && String(index + 1) !== term;
+    });
+  };
+  grid.before(search);
+}
+
+const showReadingSurahs = surahs;
+surahs = function (student) {
+  showReadingSurahs(student);
+  styleReadingDetail("surah");
+};
+
+const showReadingAyat = ayat;
+ayat = function (student) {
+  showReadingAyat(student);
+  styleReadingDetail("ayat");
+};
