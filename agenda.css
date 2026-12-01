@@ -172,3 +172,26 @@ body:has(#v[data-t="uzur"]) #owner-actions{position:relative!important;inset:aut
 .uz-topic>div{display:flex;gap:8px;justify-content:flex-end}
 .uz-topic button,.uz-heading button{min-height:44px}
 @media(min-width:900px){body:has(#v[data-t="uzur"]) #owner-actions{margin-left:286px}}
+
+/* The sign-in view shares the QIRA brand without the owner navigation. */
+body:has(#owner-login:not([hidden])) {
+  --bg:#f4f5f1;--card:#fff;--tx:#123c32;--mu:#50655b;--bd:#dfe5df;--ac:#123c32;--on:#fff;
+  display:grid;align-content:center;justify-items:center;grid-template-columns:minmax(0,1fr);
+  min-height:100dvh;margin:0;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));
+  background:#f4f5f1;color:#123c32;font:16px system-ui,sans-serif;
+}
+body:has(#owner-login:not([hidden])) :is(#sb,#nav,#v,#st){display:none!important}
+body:has(#owner-login:not([hidden])) #owner-login{
+  box-sizing:border-box;width:100%;max-width:420px!important;margin:0!important;
+  padding:clamp(20px,6vw,32px)!important;border:1px solid #dfe5df;border-radius:22px;
+  background:white;color:#123c32;box-shadow:0 12px 42px #123c3210;
+}
+#owner-login .login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+#owner-login .login-brand img{width:34px;height:43px;object-fit:contain}
+#owner-login .login-brand strong{display:block;letter-spacing:.2em;font-size:22px}
+#owner-login .login-brand small{color:#775c27}
+#owner-login h2{font:700 27px/1.2 system-ui,sans-serif;text-align:left;margin:0 0 18px}
+#owner-login label{display:block;margin:12px 0 5px;font-size:14px;font-weight:600}
+#owner-login input{box-sizing:border-box;width:100%;min-height:48px;border:1px solid #cedad2;background:#f7f8f5;color:#123c32;border-radius:10px;font-size:16px}
+#owner-login button[type="submit"]{width:100%;min-height:48px;border-radius:11px;background:#123c32;color:white}
+#owner-login :is(input,button):focus-visible{outline:2px solid #98723b;outline-offset:2px}
