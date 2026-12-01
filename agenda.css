@@ -273,3 +273,65 @@ html:root{background:#fff;color-scheme:light}
   background:#fff;overflow-wrap:anywhere;box-shadow:1px 0 #dfe5df;
 }
 #v .records-monthly .av{display:none}
+
+#v .agenda-controls:has(.agenda-week) > :not(.vt,.agenda-week) { display: none !important; }
+#v .agenda-controls:has(.agenda-week) .vt {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px;
+  padding: 4px; background: #eef2ee; border-radius: 12px; margin: 0 !important;
+}
+#v .agenda-controls:has(.agenda-week) .vt button { min-height: 38px; padding-inline: 4px; }
+#v .agenda-controls > .agenda-week {
+  margin: 12px 0 0; padding: 12px 0 0; border: 0;
+  border-top: 1px solid #dfe5df; border-radius: 0;
+}
+#v .agenda-label.card { display: grid; gap: 8px; }
+#v .agenda-session-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+#v .agenda-bulk .dact { display: flex; gap: 8px; margin: 0; }
+#v .agenda-sessions .dg > .day:not(:has(.hn)) { display: none; }
+#v .student-directory input[placeholder^="Cari nama"] { border: 1px solid #98ab9e; background: white; }
+#v .records-monthly .mx { min-width: max(100%,335px); }
+#v .records-monthly .mx :is(th,td):nth-child(2) { width: 89px; }
+#v .records-monthly .mx th small { font-size: 9px; }
+
+#v .fees-controls > .row:first-child { align-items: start; gap: 12px; }
+#v .fees-controls > .row:first-child > div { min-width: 0; }
+#v .fees-controls > .row:first-child label {
+  display: block; min-height: 20px; margin: 0 0 5px;
+  font-size: clamp(11px,3.4vw,14px); line-height: 20px;
+}
+#v .fees-month-frame, #v .fees-controls > .row:first-child input[readonly] {
+  box-sizing: border-box; width: 100%; min-width: 0; height: 46px;
+  border: 1px solid #cad6cd; border-radius: 10px; background: #f6f8f5;
+}
+#v .fees-month-frame { position: relative; display: flex; align-items: center; padding: 0 8px; }
+#v .fees-month-frame:focus-within { outline: 2px solid #98723b; outline-offset: 2px; }
+#v .fees-month-display {
+  font-size: clamp(12px,3.7vw,16px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#v .fees-month-frame input[type="month"] {
+  position: absolute; inset: 0; width: 100%; max-width: 100%; height: 100%; margin: 0;
+  min-height: 0; padding: 0; opacity: 0; cursor: pointer;
+}
+#v .fees-month-frame input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; cursor: pointer; }
+
+#v .calendar-legend { list-style: none; padding: 0; margin: 12px 0 4px; display: grid; gap: 5px; font-size: 13px; }
+#v .calendar-legend li { display: flex; align-items: center; gap: 8px; }
+#v .calendar-legend i { width: 8px; height: 8px; flex: none; border-radius: 50%; }
+#v .calendar-legend .a { background: var(--ac); }
+#v .calendar-legend .r { background: var(--bad); }
+#v .calendar-legend .g { background: var(--gold); }
+
+#owner-login button[type="submit"][aria-busy="true"] { position: relative; color: transparent; opacity: 1; cursor: wait; }
+#owner-login button[type="submit"][aria-busy="true"]::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px;
+  border: 2px solid #ffffff60; border-top-color: white; border-radius: 50%;
+  animation: qira-login-spin 750ms linear infinite;
+}
+@keyframes qira-login-spin { to { transform: rotate(360deg); } }
+@media(prefers-reduced-motion:reduce){ #owner-login button[type="submit"][aria-busy="true"]::after { animation: none; } }
+
+#v .agenda-calendar-controls > :not(.vt) { display: none !important; }
+#v .agenda-calendar-controls .vt {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px;
+  padding: 4px; margin: 0 !important; background: #eef2ee; border-radius: 12px;
+}

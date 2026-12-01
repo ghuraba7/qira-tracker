@@ -188,15 +188,20 @@ async function ownerGate(auth){
   return new Promise(resolve=>{
     form.onsubmit=async event=>{
       event.preventDefault();
-      const button=form.querySelector("button");
+      const button=form.querySelector('button[type="submit"]');
+      if(button.disabled)return;
       button.disabled=true;
-      status.textContent="Sedang log masuk…";
+      status.textContent="";
+      button.setAttribute("aria-busy","true");
       try{
         const session=await auth.login($("#owner-email").value.trim(),$("#owner-password").value);
         form.reset();form.hidden=true;resolve(session);
       }catch(error){
         status.textContent=error.status===400?"E-mel atau kata laluan tidak sepadan.":"Log masuk gagal. Semak sambungan dan cuba lagi.";
-      }finally{button.disabled=false}
+      }finally{
+        button.removeAttribute("aria-busy");
+        button.disabled=false;
+      }
     };
   });
 }
@@ -363,7 +368,7 @@ const MN=["Januari","Februari","Mac","April","Mei","Jun","Julai","Ogos","Septemb
 function weeksOf(y,m){let d=new Date(y,m,1);while(d.getDay()!==4)d=addD(d,1);let w=addD(d,-3);const r=[];while(addD(w,3).getMonth()===m){r.push(w);w=addD(w,7)}return r}
 function cur(){const w=mon0(),t=addD(w,3);vy=t.getFullYear();vmn=t.getMonth();vw=Math.max(0,weeksOf(vy,vmn).findIndex(x=>iso(x)===iso(w)))}
 function vmv(n){vmn+=n;if(vmn<0){vmn=11;vy--}if(vmn>11){vmn=0;vy++}vw=0;render()}
-const mnav=()=>`<div class="row" style="align-items:center"><button class="btn s sm" style="flex:0 0 auto" onclick="vmv(-1)">◀</button><b style="text-align:center">${MN[vmn]} ${vy}</b><button class="btn s sm" style="flex:0 0 auto" onclick="vmv(1)">▶</button></div><button class="btn s sm" style="margin-top:8px" onclick="cur();render()">Minggu ini</button>`;
+const mnav=()=>`<div class="row" style="align-items:center"><button class="btn s sm" style="flex:0 0 auto" onclick="vmv(-1)">◀</button><b style="text-align:center">${MN[vmn]} ${vy}</b><button class="btn s sm" style="flex:0 0 auto" onclick="vmv(1)">▶</button></div>${["bacaan","pelajar","rekod"].includes(tab) ? "" : `<button class="btn s sm" style="margin-top:8px" onclick="cur();render()">Minggu ini</button>`}`;
 async function jadual(){if(vy===null)cur();const ws=weeksOf(vy,vmn);if(vw>=ws.length)vw=0;const m=ws[vw];await lms(m,addD(m,6));if(tab!=="jadual")return;const tdi=iso(calendarNow()),tw=iso(mon0());
 let h=`<div class="card">${mnav()}<div class="chips" style="margin-top:10px">${ws.map((w,i)=>`<button class="chip ${i===vw?"on":""}" onclick="vw=${i};render()">Minggu ${i+1}${iso(w)===tw?" •":""}</button>`).join("")}</div><div class="mu" style="margin-top:6px">Minggu ${vw+1}: ${ts(m)} – ${ts(addD(m,6))}</div></div>`;
 if(!S.students.length)h+='<div class="card mu">Belum ada pelajar. Tambah di tab Pelajar.</div>';
@@ -372,7 +377,7 @@ h+=`<div class="day ${ds===tdi?"today":""}">${DAYS[d]}, ${ts(dt)}${ds===tdi?" (h
 function rtab(){const ws=weeksOf(vy,vmn),n0=calendarNow(),t0=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());
 const l=S.students.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name));
 const wk=(s,w)=>[0,1,2,3,4,5,6].map(i=>iso(addD(w,i))).filter(ds=>got(s.id,ds));
-$("#rt").innerHTML=`<table class="mx"><tr><th>Bil</th><th>Nama</th>${ws.map((w,i)=>`<th>Minggu ${i+1}<br><small>${w.getDate()}–${addD(w,6).getDate()}</small></th>`).join("")}</tr>`+l.map((s,i)=>`<tr><td>${i+1}</td><td class="nmc">${esc(s.name)}</td>${ws.map(w=>{const r=wk(s,w);return r.length?`<td class="g">✓ ${r.map(d=>+d.slice(8)).join(", ")}</td>`:addD(w,6)<t0?'<td class="r">✗</td>':"<td>–</td>"}).join("")}</tr>`).join("")+"</table>"}
+$("#rt").innerHTML=`<table class="mx"><tr><th>Bil</th><th>Nama</th>${ws.map((w,i)=>`<th title="Minggu ${i+1}">M${i+1}<br><small>${w.getDate()}–${addD(w,6).getDate()}</small></th>`).join("")}</tr>`+l.map((s,i)=>`<tr><td>${i+1}</td><td class="nmc">${esc(s.name)}</td>${ws.map(w=>{const r=wk(s,w);return r.length?`<td class="g">✓ ${r.map(d=>+d.slice(8)).join(", ")}</td>`:addD(w,6)<t0?'<td class="r">✗</td>':"<td>–</td>"}).join("")}</tr>`).join("")+"</table>"}
 async function rekod(){if(vy===null)cur();const ws=weeksOf(vy,vmn),cw=mon0();await lms(ws[0],addD(ws[ws.length-1],6));await lms(cw,addD(cw,6));if(tab!=="rekod")return;
 const none=S.students.filter(s=>!wkN(s,cw));
 $("#v").innerHTML=`<div class="card">${mnav()}</div><div class="card"><b>Belum ditanda minggu ini (${none.length})</b><div class="mu">${none.map(s=>esc(s.name)).join(", ")||"Semua dah ditanda"}</div></div><div class="card"><input value="${esc(q)}" oninput="q=this.value;rtab()" placeholder="Cari nama…"><div class="mu" style="margin-top:6px">✓ dengan tarikh = dah baca. ✗ = tak baca. Minggu dikira Isnin hingga Ahad.</div></div><div class="card" style="padding:0"><div class="sc" id="rt"></div></div>`;rtab()}
@@ -404,7 +409,7 @@ function addS(){snap();const nm=nn.trim();if(!nm)return;const ss=ns.map(x=>({...
 function saveE(id){snap();const s=stu(id),nm=xn.trim();if(!nm)return;s.name=nm;s.reg[mkey()]=xs.map(x=>({...x}));s.sessions=cl(s.reg[mkey()]);$("#v").innerHTML="";edit=null;save();render()}
 function rtab(){const V=regd(mkey()).filter(qm).sort(nsort),ws=weeksOf(vy,vmn),n0=calendarNow(),t0=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());
 const wk=(s,w)=>[0,1,2,3,4,5,6].map(i=>iso(addD(w,i))).filter(ds=>got(s.id,ds));
-$("#rt").innerHTML=`<table class="mx"><tr><th>Bil</th><th>Nama</th>${ws.map((w,i)=>`<th>Minggu ${i+1}<br><small>${w.getDate()}–${addD(w,6).getDate()}</small></th>`).join("")}</tr>`+V.map((s,i)=>`<tr><td>${i+1}</td><td class="nmc">${esc(s.name)}</td>${ws.map(w=>{const r=wk(s,w);return r.length?`<td class="g">✓ ${r.map(d=>+d.slice(8)).join(", ")}</td>`:addD(w,6)<t0?'<td class="r">✗</td>':"<td>–</td>"}).join("")}</tr>`).join("")+"</table>"}
+$("#rt").innerHTML=`<table class="mx"><tr><th>Bil</th><th>Nama</th>${ws.map((w,i)=>`<th title="Minggu ${i+1}">M${i+1}<br><small>${w.getDate()}–${addD(w,6).getDate()}</small></th>`).join("")}</tr>`+V.map((s,i)=>`<tr><td>${i+1}</td><td class="nmc">${esc(s.name)}</td>${ws.map(w=>{const r=wk(s,w);return r.length?`<td class="g">✓ ${r.map(d=>+d.slice(8)).join(", ")}</td>`:addD(w,6)<t0?'<td class="r">✗</td>':"<td>–</td>"}).join("")}</tr>`).join("")+"</table>"}
 async function rekod(){if(vy===null)cur();const ws=weeksOf(vy,vmn),cw=mon0();await lms(ws[0],addD(ws[ws.length-1],6));await lms(cw,addD(cw,6));if(tab!=="rekod")return;
 const none=regd(mkd(addD(cw,3))).filter(s=>!wkN(s,cw));
 $("#v").innerHTML=`<div class="card">${mnav()}</div><div class="card"><b>Belum ditanda minggu ini (${none.length})</b><div class="mu">${none.map(s=>esc(s.name)).join(", ")||"Semua dah ditanda"}</div></div><div class="card"><input value="${esc(q)}" oninput="q=this.value;rtab()" placeholder="Cari nama…"><div class="mu" style="margin-top:6px">Pelajar berdaftar bulan ini sahaja. ✓ dengan tarikh = dah baca. ✗ = tak baca.</div></div><div class="card" style="padding:0"><div class="sc" id="rt"></div></div>`;rtab()}
@@ -537,7 +542,7 @@ if(jcal&&!m.querySelector(".cal")){m.querySelectorAll(".dg").forEach(e=>e.style.
 const jd1=jadual;jadual=async function(){if(vy===null)cur();if(jcal){const ws=weeksOf(vy,vmn);await lms(ws[0],addD(ws[ws.length-1],6))}await jd1();jadV2()};
 function rtab(){const V=regd(mkey()).filter(qm).sort(nsort),ws=weeksOf(vy,vmn),n0=calendarNow(),t0=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());
 const wk=(s,w)=>[0,1,2,3,4,5,6].map(i=>iso(addD(w,i))).filter(ds=>got(s.id,ds));
-$("#rt").innerHTML=`<table class="mx"><tr><th>Bil</th><th>Nama</th>${ws.map((w,i)=>`<th>Minggu ${i+1}<br><small>${w.getDate()}–${addD(w,6).getDate()}</small></th>`).join("")}</tr>`+V.map((s,i)=>`<tr><td>${i+1}</td><td class="nmc">${esc(s.name)}${miss(s)>=2?` <span title="Tak baca ${miss(s)} minggu berturut-turut">⚠</span>`:""}</td>${ws.map(w=>{const r=wk(s,w);return r.length?`<td class="g">✓ ${r.map(d=>+d.slice(8)).join(", ")}</td>`:exc(s,w)?'<td class="y">Cuti/Ganti</td>':addD(w,6)<t0?'<td class="r">✗</td>':"<td>–</td>"}).join("")}</tr>`).join("")+"</table>"}
+$("#rt").innerHTML=`<table class="mx"><tr><th>Bil</th><th>Nama</th>${ws.map((w,i)=>`<th title="Minggu ${i+1}">M${i+1}<br><small>${w.getDate()}–${addD(w,6).getDate()}</small></th>`).join("")}</tr>`+V.map((s,i)=>`<tr><td>${i+1}</td><td class="nmc">${esc(s.name)}${miss(s)>=2?` <span title="Tak baca ${miss(s)} minggu berturut-turut">⚠</span>`:""}</td>${ws.map(w=>{const r=wk(s,w);return r.length?`<td class="g">✓ ${r.map(d=>+d.slice(8)).join(", ")}</td>`:exc(s,w)?'<td class="y">Cuti/Ganti</td>':addD(w,6)<t0?'<td class="r">✗</td>':"<td>–</td>"}).join("")}</tr>`).join("")+"</table>"}
 const rk0=rekod;rekod=async function(){if(vy===null)cur();const cw=mon0();await lms(addD(cw,-63),addD(cw,6));await rk0();if(tab!=="rekod")return;const c=$("#v").querySelectorAll(".card")[1];if(!c||c.querySelector(".att"))return;
 const w=regd(mkd(addD(cw,3))).filter(s=>miss(s)>=2);c.insertAdjacentHTML("beforeend",`<div class="att" style="margin-top:12px"><b>Perhatian: tak baca 2 minggu atau lebih (${w.length})</b><div class="mu">${w.map(s=>esc(s.name)+" ("+miss(s)+" minggu)").join(", ")||"Tiada"}</div></div>`)};
 /* --- tick banyak: seret / tekan lama (8) --- */
@@ -618,7 +623,7 @@ function calCard(){const first=new Date(vy,vmn,1),n=new Date(vy,vmn+1,0).getDate
 let g=["Isn","Sel","Rab","Kha","Jum","Sab","Ahd"].map(d=>`<b>${d}</b>`).join("")+"<span></span>".repeat(off);
 for(let d=1;d<=n;d++){const dt=new Date(vy,vmn,d),ds=iso(dt),wd=dt.getDay(),a=V.some(s=>s.sessions.some(x=>x.day===wd)),ho=mhol(ds).length||hol(ds),sc=sch(ds).length;
 g+=`<button class="cd${ds===td?" td":""}${ds===csel?" sl":""}${mhol(ds).length?" ph":""}${wd===0||wd===6?" we":""}" data-d="${ds}" onclick="csel='${ds}';calSel()"><span>${d}</span><em>${a?'<u class="a"></u>':""}${ho?'<u class="r"></u>':""}${sc?'<u class="g"></u>':""}${(S.mk||[]).some(r=>r.rd===ds)?'<u class="o"></u>':""}</em></button>`}
-return `<div class="calh"><div><small>${vy}</small><h2>${MN[vmn]}</h2></div><div class="calr"><button class="btn s sm" onclick="vmv(-1)" aria-label="Bulan lepas">◀</button><button class="btn s sm" onclick="goToday()">Hari ini</button><button class="btn s sm" onclick="vmv(1)" aria-label="Bulan depan">▶</button></div></div><div class="cal cslide">${g}</div><div class="cag" id="cag"></div><div class="mu" style="margin-top:8px;font-size:12px">● hijau: ada kelas · ● merah: cuti umum / cuti kelas · ● emas: cuti sekolah (Kump. B). Cuti Johor 2026–2027.</div>`}
+return `<div class="calh"><div><small>${vy}</small><h2>${MN[vmn]}</h2></div><div class="calr"><button class="btn s sm" onclick="vmv(-1)" aria-label="Bulan lepas">◀</button><button class="btn s sm" onclick="goToday()">Hari ini</button><button class="btn s sm" onclick="vmv(1)" aria-label="Bulan depan">▶</button></div></div><div class="cal cslide">${g}</div><div class="cag" id="cag"></div><ul class="calendar-legend mu"><li><i class="a" aria-hidden="true"></i>Ada kelas</li><li><i class="r" aria-hidden="true"></i>Cuti umum / cuti kelas</li><li><i class="g" aria-hidden="true"></i>Cuti sekolah (Kump. B)</li></ul><p class="mu">Cuti Johor 2026–2027.</p>`}
 function calSel(){document.querySelectorAll(".cd").forEach(b=>b.classList.toggle("sl",b.dataset.d===csel));$("#cag").innerHTML=agenda()}
 function agenda(){const d=new Date(csel+"T00:00:00"),wd=d.getDay(),V=regd(mkey()).filter(s=>s.sessions.some(x=>x.day===wd)),ho=mhol(csel),sc=sch(csel),cl=hol(csel);
 let h=`<div class="agt">${DAYS[wd]}, ${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}</div>`;
@@ -712,6 +717,7 @@ function decorateAgenda() {
   controls.insertAdjacentHTML("beforebegin", '<div class="agenda-heading"><h1>Jadual</h1><p></p></div>');
   const subtitle = main.querySelector(".agenda-heading p");
   if (jcal || jgn) {
+    if (jcal) controls.classList.add("agenda-calendar-controls");
     subtitle.textContent = `${MN[vmn]} ${vy}`;
     return;
   }
@@ -728,11 +734,11 @@ function decorateAgenda() {
       const day = DAYS[date.getDay()];
       return `<button type="button" data-date="${key}" aria-label="${dateLabel(date)}" aria-pressed="false"><span>${day.slice(0,3)}</span><strong>${date.getDate()}</strong>${days.has(key) ? '<i aria-hidden="true"></i>' : ''}</button>`;
     }).join("")}</div>`;
-  controls.before(week);
+  controls.append(week);
 
   const grid = document.createElement("div");
   grid.className = "agenda-grid";
-  grid.innerHTML = '<section class="agenda-sessions"><div class="agenda-label"><h2></h2><span></span></div><p class="card agenda-empty"></p></section><section class="agenda-summary"><h2>Ringkasan hari dipilih</h2><dl></dl></section>';
+  grid.innerHTML = '<section class="agenda-sessions"><div class="agenda-label card"><div class="agenda-session-heading"><h2></h2><span></span></div><div class="agenda-bulk"></div></div><p class="card agenda-empty"></p></section><section class="agenda-summary"><h2>Ringkasan hari dipilih</h2><dl></dl></section>';
   controls.after(grid);
   const sessions = grid.querySelector(".agenda-sessions");
   days.forEach(day => sessions.append(day));
@@ -754,7 +760,13 @@ function decorateAgenda() {
     name.nextElementSibling?.classList.add("agenda-latest");
   });
 
+  const bulk = grid.querySelector(".agenda-bulk");
+  const actions = new Map([...days].map(([key, day]) => [key, day.querySelector(".dact")]));
+
   function showDate(key) {
+    const action = actions.get(key);
+    bulk.replaceChildren(...(action ? [action] : []));
+    bulk.hidden = !action;
     agendaDate = key;
     const day = days.get(key);
     const date = dates.find(candidate => iso(candidate) === key);
@@ -956,6 +968,14 @@ yuran = keep(function () {
   search.placeholder = "Cari nama pelajar";
   controls.querySelector("select").setAttribute("aria-label", "Status bayaran");
   month.setAttribute("aria-label", "Bulan yuran");
+  const monthDisplay = document.createElement("span");
+  monthDisplay.className = "fees-month-display";
+  monthDisplay.setAttribute("aria-hidden", "true");
+  monthDisplay.textContent = MN[Number(mon.slice(5)) - 1] + " " + mon.slice(0, 4);
+  const monthFrame = document.createElement("div");
+  monthFrame.className = "fees-month-frame";
+  month.before(monthFrame);
+  monthFrame.append(monthDisplay, month);
   const listing = controls.nextElementSibling;
   listing.classList.add("fees-list");
   for (const item of listing.querySelectorAll(".item")) {
@@ -1076,4 +1096,3 @@ yuran = function () {
   renderFeeCardsLayout();
   $("#v").querySelectorAll(".fees-list > .item").forEach(arrangeStudentCard);
 };
-
