@@ -857,3 +857,75 @@ bacaan = keep(function () {
     <input type="search" aria-label="Cari nama pelajar" placeholder="Cari nama pelajar" value="${esc(q)}" oninput="q=this.value;bacaan()">
     <div class="reading-list">${cards || '<p class="mu">Tiada pelajar sepadan.</p>'}</div>`;
 });
+
+const renderMonthlyRecords = rtab;
+let recordsWeekOffset = null;
+rtab = function () {
+  renderMonthlyRecords();
+  const target = $("#rt");
+  const weeks = weeksOf(vy, vmn);
+  const current = weeks.findIndex(week => iso(week) === iso(mon0()));
+  const weekIndex = Math.min(recordsWeekOffset ?? Math.max(0, current), weeks.length - 1);
+  const monday = weeks[weekIndex];
+  const students = regd(mkey()).filter(qm).sort(nsort);
+  const totals = [0, 0, 0];
+  const cards = students.map(student => {
+    const dates = new Set(student.sessions.map(session => (session.day + 6) % 7));
+    for (let i = 0; i < 7; i++) {
+      const date = iso(addD(monday, i));
+      if (got(student.id, date) || (S.mk || []).some(makeup => makeup.sid === student.id && makeup.rd === date)) dates.add(i);
+    }
+    const sessions = [...dates].sort((a, b) => a - b).map(offset => {
+      const date = addD(monday, offset);
+      const key = iso(date);
+      let status = 2;
+      let label = "Belum ditanda";
+      if (got(student.id, key)) { status = 0; label = "Dah baca"; }
+      else if (hol(key)) { status = 3; label = "Cuti"; }
+      else if (absOf(student.id, key)) { status = 1; label = "Tak hadir"; }
+      if (status < 3) totals[status]++;
+      return `<li><span>${DAYS[date.getDay()]} · ${ts(date)}</span><strong data-status="${status}">${label}</strong></li>`;
+    }).join("");
+    return sessions ? `<article class="records-student"><h2>${esc(student.name)}</h2><ul>${sessions}</ul></article>` : "";
+  }).join("");
+  target.style.overflow = "visible";
+  const monthly = document.createElement("details");
+  monthly.className = "records-monthly";
+  monthly.innerHTML = "<summary>Lihat rekod sebulan</summary>";
+  const table = target.querySelector("table");
+  if (table) monthly.append(table);
+  target.innerHTML = `<div class="records-week">
+    <label for="records-week">Minggu</label>
+    <select id="records-week">${weeks.map((week, i) => `<option value="${i}" ${i === weekIndex ? "selected" : ""}>${ts(week)} – ${ts(addD(week, 6))}</option>`).join("")}</select>
+    </div><dl class="records-totals">${["Dah baca", "Tak hadir", "Belum ditanda"].map((label,i) => `<div><dt>${label}</dt><dd>${totals[i]}</dd></div>`).join("")}</dl>
+    <div class="records-list">${cards || '<p class="mu">Tiada sesi sepadan untuk minggu ini.</p>'}</div>`;
+  target.append(monthly);
+  $("#records-week").onchange = event => {
+    recordsWeekOffset = Number(event.target.value);
+    rtab();
+    $("#records-week").focus();
+  };
+};
+
+const renderRecordsView = rekod;
+rekod = async function () {
+  await renderRecordsView();
+  if (tab !== "rekod") return;
+  const view = $("#v");
+  if (!view.querySelector(".records-title")) view.insertAdjacentHTML("afterbegin", '<h1 class="records-title">Rekod</h1>');
+  const search = view.querySelector('input[placeholder^="Cari nama"]');
+  if (search) {
+    search.type = "search";
+    search.placeholder = "Cari nama pelajar";
+    search.setAttribute("aria-label", "Cari nama pelajar");
+    search.parentElement.querySelector(".mu")?.remove();
+  }
+  const notice = view.querySelector(".att")?.parentElement;
+  if (notice && !notice.closest("details")) {
+    const details = document.createElement("details");
+    details.className = "records-attention";
+    details.innerHTML = "<summary>Perhatian minggu ini</summary>";
+    notice.before(details);
+    details.append(notice);
+  }
+};
