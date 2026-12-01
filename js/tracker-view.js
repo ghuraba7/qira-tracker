@@ -929,3 +929,37 @@ rekod = async function () {
     details.append(notice);
   }
 };
+
+const renderFeeControls = yuran;
+yuran = keep(function () {
+  renderFeeControls();
+  const view = $("#v");
+  const month = view.querySelector('input[type="month"]');
+  if (!month) return;
+  const controls = month.closest(".card");
+  const paid = new Set(S.paid[mon] || []);
+  const students = regd(mon);
+  const collected = students.filter(student => paid.has(student.id)).length * 100;
+  const balance = students.length * 100 - collected;
+  controls.classList.add("fees-controls");
+  controls.insertAdjacentHTML("beforebegin", '<h1 class="reading-title">Yuran</h1>');
+  controls.querySelector("p").outerHTML = `<section class="fees-summary" aria-label="Ringkasan kutipan">
+    <span>Jumlah dikutip</span><strong>RM ${collected.toFixed(2)}</strong>
+    <div><span>Baki belum bayar</span><b>RM ${balance.toFixed(2)}</b></div>
+  </section>`;
+  const search = controls.querySelector('input[placeholder^="Cari nama"]');
+  search.type = "search";
+  search.setAttribute("aria-label", "Cari nama pelajar");
+  search.placeholder = "Cari nama pelajar";
+  controls.querySelector("select").setAttribute("aria-label", "Status bayaran");
+  month.setAttribute("aria-label", "Bulan yuran");
+  const listing = controls.nextElementSibling;
+  listing.classList.add("fees-list");
+  for (const item of listing.querySelectorAll(".item")) {
+    const name = item.querySelector(".nm");
+    if (!name) continue;
+    const status = item.querySelector(".ck.on") ? "Dah bayar" : "Belum bayar";
+    name.insertAdjacentHTML("beforeend", `<small>RM 100.00 · ${status}</small>`);
+  }
+  if (!listing.children.length) listing.innerHTML = '<p class="mu">Tiada pelajar sepadan.</p>';
+});
