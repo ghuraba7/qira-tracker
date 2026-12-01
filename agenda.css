@@ -10,12 +10,10 @@ body:has(#v[data-t="jadual"]) .qira-agenda-brand{display:flex;align-items:center
 .qira-agenda-brand img{width:32px;height:40px;object-fit:contain}
 .qira-agenda-brand strong{display:block;font-size:22px;line-height:1;letter-spacing:.22em}
 .qira-agenda-brand small{display:block;font-size:12px;color:#775c27;margin-top:3px}
-body:has(#v[data-t="jadual"]) #owner-actions{position:relative!important;inset:auto!important;z-index:auto!important;margin:10px 16px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-body:has(#v[data-t="jadual"]) #owner-actions[hidden]{display:none}
-body:has(#v[data-t="jadual"]) #nav{background:white;border-color:#dfe5df;box-shadow:none}
-body:has(#v[data-t="jadual"]) #nav .hl,body:has(#v[data-t="jadual"]) #nav .bb{display:none}
-body:has(#v[data-t="jadual"]) #nav button{color:#586860}
-body:has(#v[data-t="jadual"]) #nav button.on{background:#123c32;color:white;border-radius:12px}
+body:has(#v[data-t]) #nav{background:white;border-color:#dfe5df;box-shadow:none}
+body:has(#v[data-t]) #nav .hl,body:has(#v[data-t]) #nav .bb{display:none}
+body:has(#v[data-t]) #nav button{color:#586860}
+body:has(#v[data-t]) #nav button.on{background:#123c32;color:white;border-radius:12px}
 #v[data-t="jadual"]{column-count:initial;display:block;padding-top:24px}
 #v[data-t="jadual"] .agenda-heading{margin:0 0 18px}
 .agenda-heading h1{font-size:clamp(40px,5vw,58px);letter-spacing:-.055em;line-height:1;color:#123c32;margin:0 0 7px}
@@ -47,13 +45,12 @@ body:has(#v[data-t="jadual"]) #nav button.on{background:#123c32;color:white;bord
 @media(max-width:899px){
   .agenda-grid{grid-template-columns:minmax(0,1fr)}
   #v[data-t="jadual"]{padding-bottom:105px}
-  body:has(#v[data-t="jadual"]) #nav{box-sizing:border-box;width:min(100%,480px);padding:5px;gap:2px;border-radius:14px}
-  body:has(#v[data-t="jadual"]) #nav button{min-width:0;padding:5px 1px;flex-direction:column;gap:2px}
-  body:has(#v[data-t="jadual"]) #nav button span{display:block;font-size:10px;line-height:1.1;text-align:center;white-space:normal}
+  body:has(#v[data-t]) #nav{box-sizing:border-box;width:min(100%,480px);padding:5px;gap:2px;border-radius:14px}
+  body:has(#v[data-t]) #nav button{min-width:0;padding:5px 1px;flex-direction:column;gap:2px}
+  body:has(#v[data-t]) #nav button span{display:block;font-size:10px;line-height:1.1;text-align:center;white-space:normal}
 }
 @media(min-width:900px){
   body:has(#v[data-t="jadual"]) #sb{background:#fff;padding-top:0}
-  body:has(#v[data-t="jadual"]) #owner-actions{margin-left:286px;margin-right:20px}
 }
 
 @media(max-width:899px){
@@ -69,7 +66,7 @@ body:has(#v[data-t="jadual"]) #nav button.on{background:#123c32;color:white;bord
   #v .agenda-week~.agenda-controls .vt{display:flex;gap:4px;margin:0!important}
   #v .agenda-controls .vt button{flex:1;min-height:38px;font-size:14px}
   body:has(#v[data-t="jadual"]) #st{position:static;transform:none;display:block;width:fit-content;margin:8px auto 90px}
-  body:has(#v[data-t="jadual"]) #nav button span{font-family:system-ui,sans-serif;font-weight:550}
+  body:has(#v[data-t]) #nav button span{font-family:system-ui,sans-serif;font-weight:550}
 }
 
 body:has(#v[data-t="pelajar"]) {
@@ -80,14 +77,12 @@ body:has(#v[data-t="pelajar"]) {
 body:has(#v[data-t="pelajar"]) #sb header>:is(.bis,.logo,.ver){display:none}
 body:has(#v[data-t="pelajar"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
 body:has(#v[data-t="pelajar"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
-body:has(#v[data-t="pelajar"]) #owner-actions{position:relative!important;inset:auto!important;margin:8px 16px}
 #v .student-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 #v .student-heading h1{font-size:30px;margin:0;text-align:left}
 #v #student-registration[hidden]{display:none!important}
 #v .student-directory{background:transparent;padding:0;box-shadow:none;border:0}
 #v .student-directory>.item{background:white;border:1px solid #dfe5df;border-radius:14px;padding:12px;margin-top:8px}
 @media(min-width:900px){
-  body:has(#v[data-t="pelajar"]) #owner-actions{margin-left:286px}
 }
 
 body:has(#v[data-t="bacaan"]) {
@@ -98,14 +93,12 @@ body:has(#v[data-t="bacaan"]) {
 body:has(#v[data-t="bacaan"]) #sb header>:is(.bis,.logo,.ver){display:none}
 body:has(#v[data-t="bacaan"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
 body:has(#v[data-t="bacaan"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
-body:has(#v[data-t="bacaan"]) #owner-actions{position:relative!important;inset:auto!important;margin:8px 16px}
 #v .reading-title{font-size:30px;margin:0 0 12px;text-align:left}
 #v .reading-list{display:grid;gap:8px;margin-top:12px}
 #v .reading-card{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dfe5df;border-radius:14px;padding:8px 10px}
 #v .reading-student{display:flex;flex:1;min-width:0;align-items:center;gap:10px;border:0;background:transparent;text-align:left;color:inherit;font:inherit;padding:4px;cursor:pointer}
 #v .reading-student small{display:block;color:var(--mu);margin-top:2px}
 #v .reading-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:#e8eee9;color:#123c32;font-weight:700}
-@media(min-width:900px){body:has(#v[data-t="bacaan"]) #owner-actions{margin-left:286px}}
 
 body:has(#v[data-t="rekod"]) {
   --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;--ac:#123c32;--ac2:#e8eee9;--on:#fff;
@@ -114,7 +107,6 @@ body:has(#v[data-t="rekod"]) {
 body:has(#v[data-t="rekod"]) #sb header>:is(.bis,.logo,.ver){display:none}
 body:has(#v[data-t="rekod"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
 body:has(#v[data-t="rekod"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
-body:has(#v[data-t="rekod"]) #owner-actions{position:relative!important;inset:auto!important;margin:8px 16px}
 .records-title{font-size:30px;margin:0 0 12px;text-align:left}
 .records-week{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}
 .records-week label{margin:0}
@@ -133,8 +125,6 @@ body:has(#v[data-t="rekod"]) #owner-actions{position:relative!important;inset:au
 .records-monthly{overflow:auto;padding:10px}
 .records-attention{margin-bottom:10px}
 .records-monthly summary,.records-attention summary{cursor:pointer;font-size:14px;padding:8px}
-@media(min-width:900px){body:has(#v[data-t="rekod"]) #owner-actions{margin-left:286px}}
-body:has(#v[data-t="rekod"]) #owner-actions{position:relative!important;inset:auto!important;margin-top:8px}
 
 body:has(#v[data-t="yuran"]) {
   --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;--ac:#123c32;--ac2:#e8eee9;--on:#fff;
@@ -143,7 +133,6 @@ body:has(#v[data-t="yuran"]) {
 body:has(#v[data-t="yuran"]) #sb header>:is(.bis,.logo,.ver){display:none}
 body:has(#v[data-t="yuran"]) #sb header{padding:14px 66px 14px 20px;background:white}
 body:has(#v[data-t="yuran"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
-body:has(#v[data-t="yuran"]) #owner-actions{position:relative!important;inset:auto!important;margin:8px 16px}
 .fees-controls .row>*{min-width:0}
 .fees-summary{border-radius:14px;background:#123c32;color:white;padding:14px;margin:12px 0}
 .fees-summary>strong{display:block;font-size:28px}
@@ -151,7 +140,6 @@ body:has(#v[data-t="yuran"]) #owner-actions{position:relative!important;inset:au
 #v .fees-list{background:transparent;padding:0;box-shadow:none;border:0}
 #v .fees-list>.item{background:white;border:1px solid #dfe5df;border-radius:14px;padding:12px;margin-top:8px}
 .fees-list .nm small{display:block;color:var(--mu);font-size:13px;font-weight:500;margin-top:4px}
-@media(min-width:900px){body:has(#v[data-t="yuran"]) #owner-actions{margin-left:286px}}
 
 body:has(#v[data-t="uzur"]) {
   --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;--ac:#123c32;--ac2:#e8eee9;--on:#fff;
@@ -160,7 +148,6 @@ body:has(#v[data-t="uzur"]) {
 body:has(#v[data-t="uzur"]) #sb header>:is(.bis,.logo,.ver){display:none}
 body:has(#v[data-t="uzur"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
 body:has(#v[data-t="uzur"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
-body:has(#v[data-t="uzur"]) #owner-actions{position:relative!important;inset:auto!important;margin:8px 16px}
 #uz-student{min-height:44px}
 .uz-progress{background:#123c32;color:#fff;border-radius:14px;padding:14px;margin:12px 0}
 .uz-progress strong{color:#f2d89e;margin-right:4px}
@@ -171,7 +158,6 @@ body:has(#v[data-t="uzur"]) #owner-actions{position:relative!important;inset:aut
 .uz-topic p{color:var(--mu);font-size:13px;margin:4px 0 8px}
 .uz-topic>div{display:flex;gap:8px;justify-content:flex-end}
 .uz-topic button,.uz-heading button{min-height:44px}
-@media(min-width:900px){body:has(#v[data-t="uzur"]) #owner-actions{margin-left:286px}}
 
 /* The sign-in view shares the QIRA brand without the owner navigation. */
 body:has(#owner-login:not([hidden])) {
@@ -208,3 +194,9 @@ body:has(#owner-login:not([hidden])) #owner-login{
 #owner-login .login-brand small{display:block;margin-top:3px;font-size:12px}
 #owner-login h2{text-align:center;font-size:23px;margin:0 0 20px}
 #owner-login button[type="submit"]{margin-top:18px;font-weight:700}
+
+body:has(#owner-login:not([hidden])) #owner-actions{display:none!important}
+#tlb #owner-actions{position:static!important;inset:auto!important;margin:0!important;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tlb #owner-actions[hidden]{display:none!important}
+.records-student .record-action{min-height:36px}
+body > #owner-actions{display:none!important}

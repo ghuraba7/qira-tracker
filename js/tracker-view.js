@@ -592,11 +592,12 @@ dl(`Kehadiran-${mkey()}.csv`,csv([["Bil","Nama",...ds.map(d=>`${d.getDate()} ${M
 
 function closeTl(){$("#tl").classList.remove("on")}
 function openTools(){const h=S.hol||{},ar=S.students.filter(s=>s.arch);
+const accountActions=$("#owner-actions");
 $("#tlb").innerHTML=`<div class="tg"><b>Eksport &amp; sandaran</b><button class="btn s sm" onclick="exY()">Yuran ${MN[+mon.slice(5)-1]} (Excel/CSV)</button><button class="btn s sm" onclick="exK()">Kehadiran ${MN[vmn]} (Excel/CSV)</button><button class="btn s sm" onclick="exportBackup()">Muat turun sandaran JSON</button><button class="btn s sm" onclick="exportRecoverySnapshot()">Muat turun salinan pemulihan</button><label for="backup-input">Pilih sandaran</label><input id="backup-input" type="file" accept=".json,application/json" onchange="previewBackup(this)"><button id="backup-restore" class="btn s sm" onclick="restoreBackup()" hidden>Gabung sandaran</button><details id="backup-replace" hidden><summary>Ganti penuh</summary><p>Data yang diganti akan disegerakkan ke peranti lain. Sejarah bayaran dikekalkan.</p><label for="backup-confirm">Taip GANTI untuk mengesahkan</label><input id="backup-confirm" autocomplete="off"><button class="btn d sm" onclick="restoreBackup(true)">Sahkan ganti penuh</button></details><div id="backup-status" class="mu" role="status"></div></div>
 <div class="tg"><b>Cuti / tiada kelas</b><div class="row"><input id="class-holiday-date" type="date"><input id="class-holiday-reason" maxlength="100" placeholder="Sebab (cth. Hari Raya)"></div><button class="btn s sm" onclick="addHol($('#class-holiday-date').value,$('#class-holiday-reason').value)">Tambah cuti</button>${Object.keys(h).sort().map(d=>`<div class="item"><div>${esc(d)} <span class="mu">${esc(h[d])}</span></div><button class="btn d sm" onclick="delHol('${d}')">Buang</button></div>`).join("")}</div>
 <div class="tg"><b>Arkib pelajar (${ar.length})</b>${ar.map(s=>`<div class="item"><div>${esc(s.name)}</div><button class="btn s sm" onclick="unarc('${s.id}')">Pulihkan</button></div>`).join("")||'<div class="mu">Tiada pelajar diarkibkan.</div>'}</div>
 <div class="tg"><b>Kunci PIN</b><label for="device-pin-new">PIN 6 digit</label><input id="device-pin-new" type="password" inputmode="numeric" maxlength="6"><label for="device-pin-password">Kata laluan akaun QIRA</label><input id="device-pin-password" type="password" autocomplete="current-password"><button class="btn s sm" onclick="setDevicePin()">Tetapkan PIN</button> <button class="btn s sm" onclick="lockDevice()">Kunci sekarang</button><div id="device-pin-status" class="mu" role="status"></div></div>
-<div class="tg"><b>Pasang di skrin utama</b><div class="mu">iPhone: butang Kongsi → Tambah ke Skrin Utama. Android (Chrome): menu ⋮ → Tambah ke skrin utama / Pasang app.</div></div><div class="mu" style="text-align:center;margin-top:8px">Versi ${VER}</div>`;$("#tl").classList.add("on")}
+<div class="tg"><b>Pasang di skrin utama</b><div class="mu">iPhone: butang Kongsi → Tambah ke Skrin Utama. Android (Chrome): menu ⋮ → Tambah ke skrin utama / Pasang app.</div></div><div class="mu" style="text-align:center;margin-top:8px">Versi ${VER}</div>`;const account=document.createElement("section");account.className="tg";account.innerHTML="<b>Akaun &amp; penyegerakan</b>";account.append(accountActions);$("#tlb").prepend(account);$("#tl").classList.add("on")}
 
 
 
@@ -884,7 +885,9 @@ rtab = function () {
       else if (hol(key)) { status = 3; label = "Cuti"; }
       else if (absOf(student.id, key)) { status = 1; label = "Tak hadir"; }
       if (status < 3) totals[status]++;
-      return `<li><span>${DAYS[date.getDay()]} · ${ts(date)}</span><strong data-status="${status}">${label}</strong></li>`;
+      const action = status === 2 && key <= iso(calendarNow())
+        ? `<button type="button" class="btn s sm record-action" onclick="tk(\x27${student.id}\x27,\x27${key}\x27)">Tanda dah baca</button>` : "";
+      return `<li><span>${DAYS[date.getDay()]} · ${ts(date)}</span><strong data-status="${status}">${label}</strong>${action}</li>`;
     }).join("");
     return sessions ? `<article class="records-student"><h2>${esc(student.name)}</h2><ul>${sessions}</ul></article>` : "";
   }).join("");
@@ -966,13 +969,13 @@ yuran = keep(function () {
 
 let uzStudentId = null;
 uzur = function () {
-  const students = regd(mkey()).sort(nsort);
+  const students = S.students.filter(entry => !entry.arch && Object.keys(entry.reg || {}).length).sort(nsort);
   const student = students.find(entry => entry.id === uzStudentId) || students[0];
   const topics = S.uz || [];
   const progress = student ? S.uzc?.[student.id] || {} : {};
   const completed = topics.filter(topic => progress[topic.id]).length;
   $("#v").innerHTML = `<h1 class="reading-title">Uzur Syar’ie</h1>
-    <div class="card">${mnav()}
+    <div class="card">
       <label for="uz-student">Pelajar</label>
       <select id="uz-student" ${student ? "" : "disabled"}>${students.length ? students.map(entry =>
         `<option value="${esc(entry.id)}" ${entry === student ? "selected" : ""}>${esc(entry.name)}</option>`
@@ -1002,3 +1005,4 @@ uzur = function () {
   }
   ltz = null;
 };
+

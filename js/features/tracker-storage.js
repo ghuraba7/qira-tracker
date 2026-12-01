@@ -195,11 +195,25 @@ export async function openTracker(options) {
         } });
         const rows = project(next.state, next.attendance);
         const priorKeys = existing?.keys ?? {};
+        const legacyAttendanceIds = new Map();
         for (const [table, records] of Object.entries(rows)) {
           if (table === 'payments') continue;
           const repo = (remote ? pullRepos : repos)[table];
-          for (const [id, fields] of records) {
-            const old = await tx.get(table, id);
+          for (const [id, fields] of [...records]) {
+            if (table === "makeups" && legacyAttendanceIds.has(fields.attendance_id)) {
+              fields.attendance_id = legacyAttendanceIds.get(fields.attendance_id);
+            }
+            let old = await tx.get(table, id);
+            if (!old && table === "attendance") {
+              const key = [fields.student_id, fields.local_date, fields.session_uid];
+              [old] = await tx.getAllByIndex(table, "student_date_session", key);
+              if (old) {
+                legacyAttendanceIds.set(id, old.id);
+                records.delete(id);
+                fields.id = old.id;
+                records.set(old.id, fields);
+              }
+            }
             if (unchanged(old, fields) || (table === 'reading_events' && old)) continue;
             if (table === 'settings') {
               await repo.save(tx, { ...fields, rev: (old?.rev ?? 0) + 1, updated_at: app.nowIso(),
@@ -237,4 +251,6 @@ export function addReading(state, student, type, surah, ayah, at) {
   const events = state.v5Readings ??= [];
   events.push({ id: newId(), student_id: student.id, type, surah, ayah, at });
 }
+
+
 
