@@ -802,3 +802,33 @@ if(p!==undefined&&+p!==i){nav.classList.remove("mv","min");void nav.offsetWidth;
 addEventListener("error",e=>stat("⚠ Ralat: "+e.message));addEventListener("unhandledrejection",e=>stat("⚠ Ralat: "+(e.reason&&e.reason.message||e.reason)));
 init();
 
+
+const renderStudentDirectory = pelajar;
+let studentFormOpen = false;
+pelajar = function () {
+  renderStudentDirectory();
+  const view = $("#v");
+  const name = view.querySelector("#n");
+  if (!name) return;
+  const form = name.closest(".card");
+  const search = view.querySelector('input[placeholder^="Cari nama"]');
+  if (!search) return;
+  const directory = search.closest(".card");
+  directory.classList.add("student-directory");
+  form.id = "student-registration";
+  form.hidden = !studentFormOpen;
+  const heading = document.createElement("div");
+  heading.className = "student-heading";
+  heading.innerHTML = '<h1>Pelajar</h1><button type="button" class="btn" aria-controls="student-registration">+ Daftar pelajar</button>';
+  view.prepend(heading);
+  const toggle = heading.querySelector("button");
+  toggle.setAttribute("aria-expanded", String(studentFormOpen));
+  toggle.onclick = () => {
+    studentFormOpen = !studentFormOpen;
+    form.hidden = !studentFormOpen;
+    toggle.setAttribute("aria-expanded", String(studentFormOpen));
+    if (studentFormOpen) name.focus();
+  };
+  search.type = "search";
+  search.setAttribute("aria-label", "Cari nama pelajar");
+};
