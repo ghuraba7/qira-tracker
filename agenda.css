@@ -152,3 +152,23 @@ body:has(#v[data-t="yuran"]) #owner-actions{position:relative!important;inset:au
 #v .fees-list>.item{background:white;border:1px solid #dfe5df;border-radius:14px;padding:12px;margin-top:8px}
 .fees-list .nm small{display:block;color:var(--mu);font-size:13px;font-weight:500;margin-top:4px}
 @media(min-width:900px){body:has(#v[data-t="yuran"]) #owner-actions{margin-left:286px}}
+
+body:has(#v[data-t="uzur"]) {
+  --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;--ac:#123c32;--ac2:#e8eee9;--on:#fff;
+  background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;
+}
+body:has(#v[data-t="uzur"]) #sb header>:is(.bis,.logo,.ver){display:none}
+body:has(#v[data-t="uzur"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
+body:has(#v[data-t="uzur"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
+body:has(#v[data-t="uzur"]) #owner-actions{position:relative!important;inset:auto!important;margin:8px 16px}
+#uz-student{min-height:44px}
+.uz-progress{background:#123c32;color:#fff;border-radius:14px;padding:14px;margin:12px 0}
+.uz-progress strong{color:#f2d89e;margin-right:4px}
+.uz-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 8px}
+.uz-heading h2,.uz-topic h3{font-size:16px;margin:0}
+.uz-list{display:grid;gap:8px}
+.uz-topic{background:#fff;border:1px solid #dfe5df;border-radius:14px;padding:12px}
+.uz-topic p{color:var(--mu);font-size:13px;margin:4px 0 8px}
+.uz-topic>div{display:flex;gap:8px;justify-content:flex-end}
+.uz-topic button,.uz-heading button{min-height:44px}
+@media(min-width:900px){body:has(#v[data-t="uzur"]) #owner-actions{margin-left:286px}}

@@ -963,3 +963,42 @@ yuran = keep(function () {
   }
   if (!listing.children.length) listing.innerHTML = '<p class="mu">Tiada pelajar sepadan.</p>';
 });
+
+let uzStudentId = null;
+uzur = function () {
+  const students = regd(mkey()).sort(nsort);
+  const student = students.find(entry => entry.id === uzStudentId) || students[0];
+  const topics = S.uz || [];
+  const progress = student ? S.uzc?.[student.id] || {} : {};
+  const completed = topics.filter(topic => progress[topic.id]).length;
+  $("#v").innerHTML = `<h1 class="reading-title">Uzur Syar’ie</h1>
+    <div class="card">${mnav()}
+      <label for="uz-student">Pelajar</label>
+      <select id="uz-student" ${student ? "" : "disabled"}>${students.length ? students.map(entry =>
+        `<option value="${esc(entry.id)}" ${entry === student ? "selected" : ""}>${esc(entry.name)}</option>`
+      ).join("") : "<option>Tiada pelajar berdaftar</option>"}</select>
+    </div>
+    ${student ? `<p class="uz-progress" role="status"><strong>${completed} / ${topics.length}</strong> topik selesai</p>` : ""}
+    <div class="uz-heading"><h2>Kisah &amp; topik</h2><button class="btn sm" onclick="uzOpen()">+ Tambah topik</button></div>
+    <div class="uz-list">${topics.map(topic => {
+      const date = progress[topic.id];
+      return `<article class="uz-topic">
+        <h3>${esc(topic.t)}</h3><p>${esc(topic.k)}${date ? " · " + esc(date.slice(8) + "/" + date.slice(5,7)) : ""}</p>
+        <div><button class="btn s sm" onclick="uzOpen('${topic.id}')" aria-label="Edit ${esc(topic.t)}">Edit</button>
+        ${student ? `<button type="button" class="btn sm ${date ? "" : "s"}" data-uz-topic="${esc(topic.id)}" aria-pressed="${Boolean(date)}">${date ? "Selesai" : "Tanda selesai"}</button>` : ""}</div>
+      </article>`;
+    }).join("") || '<p class="mu">Belum ada kisah atau topik.</p>'}</div>`;
+  $("#uz-student").onchange = event => {
+    uzStudentId = event.target.value;
+    uzur();
+    $("#uz-student").focus();
+  };
+  for (const button of $("#v").querySelectorAll("[data-uz-topic]")) {
+    button.onclick = () => {
+      const topicId = button.dataset.uzTopic;
+      uzTog(student.id, topicId);
+      $("#v").querySelector(`[data-uz-topic="${CSS.escape(topicId)}"]`)?.focus();
+    };
+  }
+  ltz = null;
+};
