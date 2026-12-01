@@ -1046,3 +1046,33 @@ ayat = function (student) {
   showReadingAyat(student);
   styleReadingDetail("ayat");
 };
+
+function arrangeStudentCard(item) {
+  const name = item.querySelector(".nm");
+  if (!name) return;
+  const text = [...name.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+  if (!text) return;
+  const label = document.createElement("span");
+  label.className = "qira-card-name";
+  label.textContent = text.textContent.trim();
+  label.title = label.textContent;
+  text.replaceWith(label);
+  for (const detail of [...name.querySelectorAll(":scope > .mu, :scope > small")]) {
+    detail.classList.add("qira-card-meta");
+    name.after(detail);
+  }
+  const actions = item.lastElementChild;
+  if (!actions.contains(name)) actions.classList.add("qira-card-actions");
+}
+
+const renderStudentCardsLayout = pelajar;
+pelajar = function () {
+  renderStudentCardsLayout();
+  $("#v").querySelectorAll(".student-directory > .item").forEach(arrangeStudentCard);
+};
+
+const renderFeeCardsLayout = yuran;
+yuran = function () {
+  renderFeeCardsLayout();
+  $("#v").querySelectorAll(".fees-list > .item").forEach(arrangeStudentCard);
+};

@@ -217,3 +217,29 @@ body{min-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset
   body:has(#v[data-t]){background:#fff}
   #v[data-t]{background:#f4f5f1;padding-bottom:max(100px,calc(86px + env(safe-area-inset-bottom,0px)))}
 }
+
+/* Paint the document canvas and the bottom safe area in both system themes. */
+html:root{background:#fff;color-scheme:light}
+@media(max-width:899px){
+  :root:has(#v[data-t]){background:#fff;color-scheme:light}
+  body:has(#v[data-t]){background:#fff}
+  body:has(#v[data-t]) #nav{
+    width:100%;max-width:480px;
+    box-shadow:0 max(90px,calc(64px + env(safe-area-inset-bottom))) 0 75px #fff;
+  }
+}
+#v :is(.student-directory,.fees-list)>.item:has(.qira-card-name){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;align-items:start;
+}
+#v :is(.student-directory,.fees-list) .nm:has(.qira-card-name){
+  display:flex;align-items:center;gap:8px;min-width:0;
+}
+#v .qira-card-name{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:clamp(13px,3.8vw,16px);
+}
+#v .qira-card-meta{display:block;font-size:13px;color:var(--mu);margin-top:3px}
+#v .qira-card-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
+#v .qira-card-actions button{margin:0!important}
+#v .qira-card-actions .ck{margin:0}
+#v .qira-card-actions .mu{margin-right:auto}
