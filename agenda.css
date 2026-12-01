@@ -243,3 +243,15 @@ html:root{background:#fff;color-scheme:light}
 #v .qira-card-actions button{margin:0!important}
 #v .qira-card-actions .ck{margin:0}
 #v .qira-card-actions .mu{margin-right:auto}
+
+#v .agenda-sessions .agenda-session{grid-template-columns:minmax(0,1fr) minmax(0,44%)}
+#v .agenda-session .agenda-latest,#v .agenda-session .nm>.av{display:none}
+#v .agenda-session .nm{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+#v .agenda-session .agenda-avatar{flex:none;width:30px;height:30px}
+@media(max-width:899px){
+  #v .agenda-sessions .agenda-session{grid-template-columns:minmax(0,1fr)}
+  #v .agenda-session>div:last-child{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px}
+  #v .agenda-session>div:last-child>br{display:none}
+  #v .agenda-session>div:last-child :is(button,.ck){margin:0!important}
+  #v .agenda-session>div:last-child>.tag:first-child{margin-right:auto}
+}
