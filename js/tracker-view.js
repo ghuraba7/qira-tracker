@@ -832,3 +832,28 @@ pelajar = function () {
   search.type = "search";
   search.setAttribute("aria-label", "Cari nama pelajar");
 };
+
+const renderReadingDetail = bacaan;
+bacaan = keep(function () {
+  if (stu(sel)) return renderReadingDetail();
+  const students = regd(mkey()).filter(qm).sort(nsort);
+  const cards = students.map(student => {
+    const latest = lat(student);
+    const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    const open = `go('bacaan','${student.id}')`;
+    const resume = latest
+      ? `sel='${student.id}';sur=${latest.surah};tmp=R(stu(sel),rt,sur);render()`
+      : open;
+    return `<article class="reading-card">
+      <button type="button" class="reading-student" onclick="${resume}">
+        <span class="reading-avatar" aria-hidden="true">${esc(initials)}</span>
+        <span><strong>${esc(student.name)}</strong><small>${esc(lt(student))}</small></span>
+      </button>
+      ${latest ? `<button type="button" class="btn s sm" onclick="${open}" aria-label="Pilih surah untuk ${esc(student.name)}">Surah</button>` : ""}
+    </article>`;
+  }).join("");
+  $("#v").innerHTML = `<h1 class="reading-title">Bacaan</h1>
+    <div class="card">${mnav()}</div>
+    <input type="search" aria-label="Cari nama pelajar" placeholder="Cari nama pelajar" value="${esc(q)}" oninput="q=this.value;bacaan()">
+    <div class="reading-list">${cards || '<p class="mu">Tiada pelajar sepadan.</p>'}</div>`;
+});
