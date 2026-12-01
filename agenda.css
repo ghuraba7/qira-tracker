@@ -55,3 +55,19 @@ body:has(#v[data-t="jadual"]) #nav button.on{background:#123c32;color:white;bord
   body:has(#v[data-t="jadual"]) #sb{background:#fff;padding-top:0}
   body:has(#v[data-t="jadual"]) #owner-actions{margin-left:286px;margin-right:20px}
 }
+
+@media(max-width:899px){
+  #v[data-t="jadual"]{padding-top:14px}
+  #v .agenda-heading{margin-bottom:12px}
+  #v .agenda-heading h1{text-align:left;font-size:30px}
+  #v .agenda-heading p{font-size:14px}
+  #v .agenda-week{padding:10px}
+  #v .agenda-dates button{min-height:48px}
+  #v .agenda-dates strong{font-size:16px}
+  #v .agenda-week~.agenda-controls>:not(.vt){display:none!important}
+  #v .agenda-week~.agenda-controls{padding:0;background:transparent;border:0}
+  #v .agenda-week~.agenda-controls .vt{display:flex;gap:4px;margin:0!important}
+  #v .agenda-controls .vt button{flex:1;min-height:38px;font-size:14px}
+  body:has(#v[data-t="jadual"]) #st{position:static;transform:none;display:block;width:fit-content;margin:8px auto 90px}
+  body:has(#v[data-t="jadual"]) #nav button span{font-family:system-ui,sans-serif;font-weight:550}
+}

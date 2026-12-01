@@ -1,7 +1,7 @@
 // Tukar versi ini setiap kali fail aplikasi dalam senarai ini dikemas kini.
 const scope = self.registration.scope;
 const prefix = 'qira-shell:' + scope + ':';
-const cacheName = prefix + 'd1087f912f16';
+const cacheName = prefix + 'agenda-mobile-2';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -76,3 +76,4 @@ self.addEventListener('fetch', event => {
     return await cache.match(key) || fetch(request);
   })());
 });
+
