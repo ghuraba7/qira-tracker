@@ -349,3 +349,12 @@ body:has(#v[data-t]) #sb header .gear{background:#e8eee9;color:#123c32}
 #v[data-t="pelajar"] .student-directory .qira-student-session {display:flex;align-items:center;gap:5px;margin-top:4px;font-size:13px}
 #v[data-t="pelajar"] .student-directory .qira-session-day {background:#f6ecd4;color:#654919;border-radius:5px;padding:2px 5px;font-weight:600;flex-shrink:0}
 #v[data-t="pelajar"] .student-directory :is(.qira-card-meta,.ph,.qira-student-session) {margin-left:36px;margin-top:4px}
+
+#v[data-t="uzur"] .uz-topic{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:12px;padding:14px}
+#v[data-t="uzur"] .uz-topic>.uz-topic-details{display:block;min-width:0}
+#v[data-t="uzur"] .uz-topic-title{background:none;border:0;color:#123c32;font:inherit;font-weight:700;text-align:left;padding:0;min-height:0;cursor:pointer}
+#v[data-t="uzur"] .uz-topic p{margin:5px 0 0}
+#v[data-t="uzur"] .uz-date{background:#f6ecd4;color:#654919;border-radius:6px;padding:2px 6px;font-weight:600;white-space:nowrap}
+#v[data-t="uzur"] .uz-check{justify-self:end;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0}
+#v[data-t="uzur"] .uz-check .bx{width:28px;height:28px;border-radius:7px}
+@media(prefers-reduced-motion:reduce){#v[data-t="uzur"] .ck.pop .bx,#v[data-t="uzur"] .ck.pop svg path{animation:none;stroke-dashoffset:0}}

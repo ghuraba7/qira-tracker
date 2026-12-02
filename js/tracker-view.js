@@ -488,19 +488,54 @@ $("#sdt").textContent=`Yuran ${s.name} diterima`;$("#sdp").textContent=`Hantar g
 async function sdShare(){const h=$("#sdh");try{const bin=atob(CAT.split(",")[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const f=new File([u],"yuran.jpg",{type:"image/jpeg"});
 if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:sdm});$("#sd").classList.remove("on")}else h.textContent="Peranti ini tak boleh kongsi gambar terus. Tekan lama gambar di atas untuk simpan, kemudian hantar sendiri."}catch(e){if(e&&e.name!=="AbortError")h.textContent="Tak dapat buka kongsi. Tekan lama gambar di atas untuk simpan, kemudian hantar sendiri."}}
 function pe(t){return String(t==null?"":t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/[\u2013\u2014]/g,"-").replace(/[^\x20-\x7e\xa0-\xff]/g,"?").replace(/([\\()])/g,"\\$1")}
-function mkPdf(ops){const ob=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 420 595]/Resources<</Font<</F1 5 0 R/F2 6 0 R>>>>/Contents 4 0 R>>",`<</Length ${ops.length}>>\nstream\n${ops}\nendstream`,"<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>"];
+function mkPdf(ops,image){const ob=["<</Type/Catalog/Pages 2 0 R>>","<</Type/Pages/Kids[3 0 R]/Count 1>>","<</Type/Page/Parent 2 0 R/MediaBox[0 0 420 595]/Resources<</Font<</F1 5 0 R/F2 6 0 R>>"+(image?"/XObject<</Logo 7 0 R>>":"")+">>/Contents 4 0 R>>",`<</Length ${ops.length}>>\nstream\n${ops}\nendstream`,"<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>","<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>"];
+if(image)ob.push("<</Type/XObject/Subtype/Image/Width "+image.width+"/Height "+image.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+image.data.length+">>\nstream\n"+image.data+"\nendstream");
 let s="%PDF-1.4\n";const of=[];ob.forEach((b,i)=>{of.push(s.length);s+=`${i+1} 0 obj\n${b}\nendobj\n`});const x=s.length;s+=`xref\n0 ${ob.length+1}\n0000000000 65535 f \n`+of.map(n=>String(n).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${ob.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
 const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u}
-function receipt(id,ledgerNumber){const s=S.students.find(x=>x.id===id),at=(S.paidAt||{})[mon+"|"+id],[y,m]=mon.split("-"),bln=`${MN[+m-1]} ${y}`;let tgl="-",msa="-";
-if(at){const[d,t]=at.split(" "),[yy,mm,dd]=d.split("-").map(Number);tgl=`${dd} ${MN[mm-1]} ${yy}`;msa=f12(t)}
-const jum=feeOf(s)>0?`RM ${feeOf(s).toFixed(2)}`:"-",no=ledgerNumber||`RY${mon.replace("-","")}-${id.slice(-4).toUpperCase()}`,g="0.07 0.63 0.45",gr="0.45 0.45 0.5";
-const T=(x,yv,sz,f,txt,c)=>`BT /${f} ${sz} Tf ${c||"0.1 0.1 0.12"} rg ${x} ${yv} Td (${pe(txt)}) Tj ET\n`;
-let o=`${g} RG 2.5 w 20 20 380 555 re S\n0.8 0.9 0.85 RG 0.8 w 26 26 368 543 re S\n${g} rg 20 500 380 75 re f\n`+T(40,538,26,"F2","RESIT YURAN","1 1 1")+T(40,516,12,"F1","Kelas Mengaji Ustaz Farid","1 1 1")+T(40,476,10,"F1","No. Resit: "+no,gr);
-[["NAMA PELAJAR",s.name],["BULAN YURAN",bln],["JUMLAH BAYARAN",jum],["TARIKH BAYARAN",tgl],["MASA BAYARAN",msa]].forEach((r,i)=>{const yv=436-i*52;o+=T(40,yv,9,"F1",r[0],gr)+T(40,yv-20,String(r[1]).length>34?11:15,"F2",r[1])+`0.88 0.88 0.9 RG 0.6 w 40 ${yv-32} m 380 ${yv-32} l S\n`});
-o+=`q 0.966 0.259 -0.259 0.966 236 150 cm ${g} RG 3 w -8 -10 148 44 re S BT /F2 28 Tf ${g} rg 0 0 Td (DIBAYAR) Tj ET Q\n`+T(40,70,11,"F1","Terima kasih. Jazakumullahu khairan.")+T(40,50,8,"F1","Resit ini dijana oleh sistem Kelas Mengaji Ustaz Farid.",gr);
-return{u8:mkPdf(o),name:`Resit-${(s.name||"pelajar").replace(/[^A-Za-z0-9]+/g,"-").slice(0,30)}-${mon}.pdf`,txt:`Resit yuran ${bln} - ${s.name}`}}
+function receipt(id,payment){
+  const s=S.students.find(x=>x.id===id);
+  const [year,month]=payment.month.split("-");
+  const bln=MN[+month-1]+" "+year;
+  const date=value=>{const [y,m,d]=value.split("-").map(Number);return d+" "+MN[m-1]+" "+y};
+  const amount="RM "+(payment.amount_sen/100).toFixed(2);
+  const no=payment.receipt_no.replace(/^RY/,"QIRA-RES-");
+  const green="0.071 0.235 0.196",gray="0.36 0.40 0.38";
+  const ctx=document.createElement("canvas").getContext("2d");
+  function T(x,y,size,font,txt,color="0.12 0.16 0.14",align="left",max=Infinity){
+    ctx.font=(font==="F2"?"bold ":"")+size+"px Arial";
+    let width=ctx.measureText(txt).width;
+    if(width>max){size*=max/width;width=max}
+    if(align==="right")x-=width;
+    if(align==="center")x-=width/2;
+    return "BT /"+font+" "+size+" Tf "+color+" rg "+x+" "+y+" Td ("+pe(txt)+") Tj ET\n";
+  }
+  const line=y=>"0.80 0.82 0.81 RG 0.5 w 28 "+y+" m 392 "+y+" l S\n";
+  let o="",image=null;
+  const logo=document.querySelector("header .qira-agenda-brand img");
+  if(logo?.naturalWidth){
+    const c=document.createElement("canvas");c.width=logo.naturalWidth;c.height=logo.naturalHeight;
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(logo,0,0);
+    image={width:c.width,height:c.height,data:atob(c.toDataURL("image/jpeg",0.95).split(",")[1])};
+    o+="q "+35*image.width/image.height+" 0 0 35 28 518 cm /Logo Do Q\n";
+  }
+  o+=T(62,538,22,"F2","QIRA",green)+T(62,525,8,"F1","Learn. Recite. Grow.","0.48 0.33 0.09");
+  o+=T(392,550,16,"F2","RESIT BAYARAN",green,"right");
+  o+=T(392,536,8,"F1","No. resit: "+no,gray,"right",185);
+  o+=T(392,524,8,"F1","Tarikh dikeluarkan: "+date(iso(calendarNow())),gray,"right");
+  o+=T(392,511,9,"F2","Bayaran diterima",green,"right")+line(496);
+  o+=T(28,476,9,"F1","Diterima daripada",gray)+T(28,459,11,"F2",s.name,green,"left",190);
+  o+=T(242,476,9,"F1","Bulan yuran",gray)+T(242,459,11,"F2",bln,green);
+  o+="0.84 0.90 0.87 rg 28 415 364 22 re f\n";
+  o+=T(38,423,9,"F2","Keterangan",green)+T(382,423,9,"F2","Jumlah",green,"right");
+  o+=T(38,400,10,"F1","Yuran kelas mengaji")+T(382,400,10,"F1",amount,green,"right")+line(388);
+  o+=T(392,365,10,"F2","Jumlah bayaran diterima: "+amount,green,"right")+line(348);
+  o+=T(28,328,9,"F1","Tarikh bayaran: "+date(payment.paid_local_date));
+  o+=line(62)+T(210,46,9,"F2","Terima kasih atas sokongan anda.",green,"center");
+  o+=T(210,33,8,"F1","Resit ini dijana oleh komputer dan tidak memerlukan tandatangan.",gray,"center");
+  return {u8:mkPdf(o,image),name:"Resit-"+(s.name||"pelajar").replace(/[^A-Za-z0-9]+/g,"-").slice(0,30)+"-"+payment.month+".pdf",txt:"Resit yuran "+bln+" - "+s.name};
+}
 let sdid=null;
-async function rcpt(id){const payment=await tracker.paymentStatus(id,mon);if(!payment.active){toast("Resit tersedia selepas bayaran disimpan.");return}const r=receipt(id,payment.active.receipt_no),f=new File([r.u8],r.name,{type:"application/pdf"});
+async function rcpt(id){const payment=await tracker.paymentStatus(id,mon);if(!payment.active){toast("Resit tersedia selepas bayaran disimpan.");return}const r=receipt(id,payment.active),f=new File([r.u8],r.name,{type:"application/pdf"});
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Resit Yuran",text:r.txt});return}}catch(e){if(e&&e.name==="AbortError")return}
 dl(r.name,r.u8)}
 const yd0=yd;yd=function(){yd0();const p=S.paid[mon]||[];$("#v").querySelectorAll(".item").forEach(it=>{const b=it.querySelector('button[onclick^="pay("]');if(!b||it.querySelector(".rcp"))return;const id=b.getAttribute("onclick").match(/'([^']+)'/)[1];if(p.includes(id))b.insertAdjacentHTML("beforebegin",`<button class="btn s sm rcp" style="margin:4px 6px 0 0" onclick="rcpt('${id}')">Resit</button>`)})};
@@ -1005,10 +1040,10 @@ uzur = function () {
     <div class="uz-list">${topics.map(topic => {
       const date = progress[topic.id];
       return `<article class="uz-topic">
-        <h3>${esc(topic.t)}</h3><p>${esc(topic.k)}${date ? " · " + esc(date.slice(8) + "/" + date.slice(5,7)) : ""}</p>
-        <div><button class="btn s sm" onclick="uzOpen('${topic.id}')" aria-label="Edit ${esc(topic.t)}">Edit</button>
-        ${student ? `<button type="button" class="btn sm ${date ? "" : "s"}" data-uz-topic="${esc(topic.id)}" aria-pressed="${Boolean(date)}">${date ? "Selesai" : "Tanda selesai"}</button>` : ""}</div>
-      </article>`;
+<div class="uz-topic-details"><h3><button type="button" class="uz-topic-title" onclick="uzOpen('${topic.id}')" aria-label="Edit ${esc(topic.t)}">${esc(topic.t)}</button></h3>
+<p>${esc(topic.k)}${date ? ` · <span class="uz-date">${esc(date.slice(8)+"/"+date.slice(5,7))}</span>` : ""}</p></div>
+${student ? `<button type="button" class="ck uz-check ${date ? "on" : ""}${ltz===student.id+"|"+topic.id?" pop":""}" data-uz-topic="${esc(topic.id)}" aria-label="Tanda selesai ${esc(topic.t)}" aria-pressed="${Boolean(date)}"><span class="bx">${date ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ""}</span></button>` : ""}
+</article>`;
     }).join("") || '<p class="mu">Belum ada kisah atau topik.</p>'}</div>`;
   $("#uz-student").onchange = event => {
     uzStudentId = event.target.value;
