@@ -333,7 +333,11 @@ html:root{background:#fff;color-scheme:light}
 #v .records-attention > .card { margin: 0; border: 0; border-top: 1px solid #dfe5df; border-radius: 0 0 14px 14px; box-shadow: none; }
 #v .student-directory-title { display: block; padding: 2px 1px 0; line-height: 1.4; font-family: system-ui,sans-serif; }
 
-#v .qira-reading-highlight {
+#v[data-t="pelajar"] .qira-reading-highlight {
+  margin-top: 6px; color: var(--mu); font-size: 13px; overflow-wrap: anywhere;
+}
+#v[data-t="pelajar"] .qira-reading-highlight strong { font-weight: inherit; }
+#v:is([data-t="surahs"],[data-t="ayat"]) .qira-reading-highlight {
   width: fit-content; max-width: 100%; margin-top: 6px; padding: 5px 9px;
   border-radius: 8px; background: #f6ecd4; color: #654919; font-size: 13px;
   overflow-wrap: anywhere;
