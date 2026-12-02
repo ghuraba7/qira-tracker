@@ -335,3 +335,22 @@ html:root{background:#fff;color-scheme:light}
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px;
   padding: 4px; margin: 0 !important; background: #eef2ee; border-radius: 12px;
 }
+
+#v .agenda-controls > .vt {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px;
+  padding: 4px; margin: 0 !important; background: #eef2ee; border-radius: 12px;
+}
+#v .agenda-controls > .vt button { min-height: 38px; padding-inline: 4px; }
+#v[data-t="bacaan"] input[type="search"] { border: 1px solid #98ab9e; background: white; }
+#v .reading-session-lines { display: grid; gap: 3px; margin-top: 6px; }
+#v .records-attention { border: 1px solid #dfe5df; border-radius: 14px; background: white; }
+#v .records-attention > summary { padding: 12px 14px; font-weight: 650; }
+#v .records-attention > .card { margin: 0; border: 0; border-top: 1px solid #dfe5df; border-radius: 0 0 14px 14px; box-shadow: none; }
+#v .student-directory-title { display: block; padding: 2px 1px 0; line-height: 1.4; font-family: system-ui,sans-serif; }
+
+#v .qira-reading-highlight {
+  width: fit-content; max-width: 100%; margin-top: 6px; padding: 5px 9px;
+  border-radius: 8px; background: #f6ecd4; color: #654919; font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#v .records-attention .att { border-top: 1px solid #dfe5df; padding-top: 10px; }

@@ -1,14 +1,14 @@
 // Tukar versi ini setiap kali fail aplikasi dalam senarai ini dikemas kini.
 const scope = self.registration.scope;
 const prefix = 'qira-shell:' + scope + ':';
-const cacheName = prefix + 'mobile-layout-review-1';
+const cacheName = prefix + 'reading-highlight-tail-1';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
   'agenda.css',
   'manifest.webmanifest',
-  'icons/qira-brand-192.png',
-  'icons/qira-brand-512.png',
+  'icons/qira-tail-192.png',
+  'icons/qira-tail-512.png',
   'data/holidays-my.json',
   'js/auth/config.js',
   'js/auth/session.js',
@@ -76,6 +76,7 @@ self.addEventListener('fetch', event => {
     return await cache.match(key) || fetch(request);
   })());
 });
+
 
 
 
