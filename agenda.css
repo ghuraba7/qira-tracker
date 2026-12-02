@@ -4,9 +4,9 @@ body:has(#v[data-t="jadual"]) {
   background:var(--bg);color:var(--tx);font-family:"Century Gothic",Futura,Aptos,system-ui,sans-serif;
 }
 .qira-agenda-brand{display:none}
-body:has(#v[data-t="jadual"]) #sb header{background:#fff;text-align:left;padding:16px 66px 15px 20px;border-bottom:1px solid var(--bd);margin:0;max-width:none}
-body:has(#v[data-t="jadual"]) #sb header>:is(.bis,.logo,.ver){display:none}
-body:has(#v[data-t="jadual"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32}
+body:has(#v[data-t]) #sb header{background:#fff;text-align:left;padding:16px 66px 15px 20px;border-bottom:1px solid #dfe5df;margin:0;max-width:none;font-family:"Century Gothic",Futura,Aptos,system-ui,sans-serif}
+body:has(#v[data-t]) #sb header>:is(.bis,.logo,.ver){display:none}
+body:has(#v[data-t]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32}
 .qira-agenda-brand img{width:32px;height:40px;object-fit:contain}
 .qira-agenda-brand strong{display:block;font-size:22px;line-height:1;letter-spacing:.22em}
 .qira-agenda-brand small{display:block;font-size:12px;color:#775c27;margin-top:3px}
@@ -74,9 +74,6 @@ body:has(#v[data-t="pelajar"]) {
   --ac:#123c32;--ac2:#e8eee9;--on:#fff;
   background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;
 }
-body:has(#v[data-t="pelajar"]) #sb header>:is(.bis,.logo,.ver){display:none}
-body:has(#v[data-t="pelajar"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
-body:has(#v[data-t="pelajar"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
 #v .student-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 #v .student-heading h1{font-size:30px;margin:0;text-align:left}
 #v #student-registration[hidden]{display:none!important}
@@ -90,9 +87,6 @@ body:has(#v:is([data-t="bacaan"],[data-t="surahs"],[data-t="ayat"])) {
   --ac:#123c32;--ac2:#e8eee9;--on:#fff;
   background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;
 }
-body:has(#v:is([data-t="bacaan"],[data-t="surahs"],[data-t="ayat"])) #sb header>:is(.bis,.logo,.ver){display:none}
-body:has(#v:is([data-t="bacaan"],[data-t="surahs"],[data-t="ayat"])) #sb header{padding:14px 66px 14px 20px;background:#fff}
-body:has(#v:is([data-t="bacaan"],[data-t="surahs"],[data-t="ayat"])) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
 #v .reading-title{font-size:30px;margin:0 0 12px;text-align:left}
 #v .reading-list{display:grid;gap:8px;margin-top:12px}
 #v .reading-card{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #dfe5df;border-radius:14px;padding:8px 10px}
@@ -104,9 +98,6 @@ body:has(#v[data-t="rekod"]) {
   --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;--ac:#123c32;--ac2:#e8eee9;--on:#fff;
   background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;
 }
-body:has(#v[data-t="rekod"]) #sb header>:is(.bis,.logo,.ver){display:none}
-body:has(#v[data-t="rekod"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
-body:has(#v[data-t="rekod"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
 .records-title{font-size:30px;margin:0 0 12px;text-align:left}
 .records-week{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px}
 .records-week label{margin:0}
@@ -130,9 +121,6 @@ body:has(#v[data-t="yuran"]) {
   --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;--ac:#123c32;--ac2:#e8eee9;--on:#fff;
   background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;
 }
-body:has(#v[data-t="yuran"]) #sb header>:is(.bis,.logo,.ver){display:none}
-body:has(#v[data-t="yuran"]) #sb header{padding:14px 66px 14px 20px;background:white}
-body:has(#v[data-t="yuran"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
 .fees-controls .row>*{min-width:0}
 .fees-summary{border-radius:14px;background:#123c32;color:white;padding:14px;margin:12px 0}
 .fees-summary>strong{display:block;font-size:28px}
@@ -145,9 +133,6 @@ body:has(#v[data-t="uzur"]) {
   --bg:#f4f5f1;--card:#fff;--tx:#1e302a;--mu:#586860;--bd:#dfe5df;--ac:#123c32;--ac2:#e8eee9;--on:#fff;
   background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;
 }
-body:has(#v[data-t="uzur"]) #sb header>:is(.bis,.logo,.ver){display:none}
-body:has(#v[data-t="uzur"]) #sb header{padding:14px 66px 14px 20px;background:#fff}
-body:has(#v[data-t="uzur"]) .qira-agenda-brand{display:flex;align-items:center;gap:10px;color:#123c32;text-align:left}
 #uz-student{min-height:44px}
 .uz-progress{background:#123c32;color:#fff;border-radius:14px;padding:14px;margin:12px 0}
 .uz-progress strong{color:#f2d89e;margin-right:4px}
@@ -354,3 +339,5 @@ html:root{background:#fff;color-scheme:light}
   overflow-wrap: anywhere;
 }
 #v .records-attention .att { border-top: 1px solid #dfe5df; padding-top: 10px; }
+
+body:has(#v[data-t]) #sb header .gear{background:#e8eee9;color:#123c32}
