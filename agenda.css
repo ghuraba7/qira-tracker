@@ -358,3 +358,43 @@ body:has(#v[data-t]) #sb header .gear{background:#e8eee9;color:#123c32}
 #v[data-t="uzur"] .uz-check{justify-self:end;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0}
 #v[data-t="uzur"] .uz-check .bx{width:28px;height:28px;border-radius:7px}
 @media(prefers-reduced-motion:reduce){#v[data-t="uzur"] .ck.pop .bx,#v[data-t="uzur"] .ck.pop svg path{animation:none;stroke-dashoffset:0}}
+
+
+/* Compact student cards and unobstructed keyboard interaction. */
+#st{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .24s,visibility .24s}
+#st.status-visible{opacity:1;visibility:visible}
+body.qira-keyboard-open #nav,body.qira-keyboard-open #st{display:none!important}
+body.qira-keyboard-open #v{padding-bottom:24px!important}
+body.qira-keyboard-open{padding-bottom:0!important}
+#v:is([data-t="jadual"],[data-t="bacaan"],[data-t="surahs"],[data-t="ayat"],[data-t="pelajar"],[data-t="rekod"],[data-t="yuran"]) :is(.av,.agenda-avatar,.reading-avatar){display:none!important}
+#v .qira-fit-name{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v .qira-card-name{width:100%;flex:1}
+#v[data-t="pelajar"] .student-directory :is(.qira-card-meta,.ph,.qira-student-session){margin-left:0}
+#v .reading-card{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:72px;box-sizing:border-box;padding:10px 13px}
+#v .reading-student{padding:0;min-width:0}
+#v .reading-student>span{display:block;width:100%;min-width:0}
+#v .reading-student strong{font-size:16px}
+#v .reading-student small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v .reading-card>.btn{justify-self:end}
+#v .records-student h2{font-size:15px;line-height:1.4}
+#v .records-student li{min-height:34px}
+#v .records-monthly .mx{min-width:100%;table-layout:fixed}
+#v .records-monthly .mx :is(th,td):first-child{width:23px}
+#v .records-monthly .mx :is(th,td):nth-child(2){width:31%;position:static;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v .records-monthly .mx td{height:40px;box-sizing:border-box;vertical-align:middle}
+#v .agenda-sessions .agenda-session.agenda-compact{grid-template-columns:minmax(0,1fr) minmax(0,43%);gap:5px 10px;min-height:146px;align-items:start}
+#v .agenda-compact>.nm{grid-column:1/-1;display:block;min-width:0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v .agenda-compact-left{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#v .agenda-compact-left>.tag{white-space:nowrap;font-size:clamp(10px,3.1vw,13px);max-width:100%;padding:5px 8px}
+#v .agenda-compact-left>button{margin:0!important}
+#v .agenda-compact-left>.agenda-latest{display:none!important}
+#v .agenda-compact>div.agenda-compact-right{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:5px;min-width:0}
+#v .agenda-compact-right>br{display:none}
+#v .agenda-compact-right>.mu{font-size:12px;white-space:nowrap}
+#v .agenda-compact-right>.ck{min-width:36px;min-height:36px}
+@media(prefers-reduced-motion:reduce){#st{transition:none}}
+
+#v .agenda-compact-right .ck[aria-pressed="true"],#v .gni .ck[aria-pressed="true"]{cursor:pointer}
+#v .agenda-compact-right .ck .bx{box-sizing:border-box}
+#v .agenda-compact-right .ck{width:36px;justify-content:center}
+#v .records-list{grid-auto-rows:minmax(0,auto)}

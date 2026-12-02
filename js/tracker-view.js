@@ -8,7 +8,14 @@ const calendarNow=()=>{const p=trackerModules?.partsKL();return p?new Date(p.yea
 const $=s=>document.querySelector(s),esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const stu=id=>S.students.find(s=>s.id===id),uid=()=>crypto.randomUUID();
 const pos0=s=>s.surah?`${SN[s.surah-1]} ayat ${s.ayah}${s.page?`, muka surat ${s.page}`:""}`:"Belum ada tanda";
-function stat(t){$("#st").textContent=t}
+let statusTimeout;
+function stat(t){
+  const status=$("#st");
+  clearTimeout(statusTimeout);
+  status.textContent=t;
+  status.classList.add("status-visible");
+  if(!t.startsWith("⚠") && t!=="Menyimpan…") statusTimeout=setTimeout(()=>status.classList.remove("status-visible"),2000);
+}
 function save(){
   if(!tracker||saveQueued)return;
   saveQueued=true;
@@ -555,7 +562,7 @@ const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearT
 function confetti(){const c=document.createElement("div");c.className="cf";for(let i=0;i<40;i++){const p=document.createElement("i");p.style.cssText=`left:${Math.random()*100}%;background:${AVC[i%8]};animation-delay:${Math.random()*.3}s;--dx:${(Math.random()-.5)*140}px;--r:${Math.random()*720}deg`;c.append(p)}document.body.append(c);setTimeout(()=>c.remove(),2000)}
 /* --- avatar + kad profil (11) --- */
 function rid(el){const row=el.closest(".item,tr")||el.closest(".card");if(row)for(const o of row.querySelectorAll("[onclick]"))for(const m of (o.getAttribute("onclick")||"").matchAll(/'([^']+)'/g))if(S.students.some(s=>s.id===m[1]))return m[1];return tab==="bacaan"&&stu(sel)?sel:null}
-function avs(){document.querySelectorAll("#v .nm,#v .nmc").forEach(e=>{if(e.dataset.av)return;e.dataset.av=1;const n=e.textContent.replace(/\([^)]*\)/g,"").replace(/⚠/g,"").trim();if(n)e.insertAdjacentHTML("afterbegin",`<span class="av" style="background:${avc(n)}">${esc(ini(n))}</span>`)})}
+function avs(){if(["jadual","bacaan","pelajar","yuran","rekod"].includes(tab))return;document.querySelectorAll("#v .nm,#v .nmc").forEach(e=>{if(e.dataset.av)return;e.dataset.av=1;const n=e.textContent.replace(/\([^)]*\)/g,"").replace(/⚠/g,"").trim();if(n)e.insertAdjacentHTML("afterbegin",`<span class="av" style="background:${avc(n)}">${esc(ini(n))}</span>`)})}
 new MutationObserver(()=>{clearTimeout(avt);avt=setTimeout(avs,0)}).observe($("#v"),{childList:true,subtree:true});
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest(".av");if(!a||a.classList.contains("big"))return;e.stopPropagation();e.preventDefault();const id=rid(a);if(id)prof(id)},true);
 /* --- cuti, tak baca, lencana (2,4,12) --- */
@@ -705,7 +712,7 @@ function gnLater(){S.mk=S.mk||[];if(gnr.id){const r=S.mk.find(x=>x.id===gnr.id);
 function gnUndo(id){S.mk=(S.mk||[]).filter(x=>x.id!==id);save();render()}
 function gnCancel(id){const r=(S.mk||[]).find(x=>x.id===id);if(r){r.rd=null;r.rt=r.re="";save();render()}}
 const tk2=tk;tk=async function(sid,ds){gtk=sid+"|"+ds;await tk2(sid,ds)};
-const ckT=(sid,ds,g,pop)=>g?`<div class="ck on${pop?" pop":""}"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="mu">${ts(new Date(ds+"T00:00:00"))}, ${f12(g)}</div><button class="btn s sm" style="margin-top:4px" onclick="ut('${sid}','${ds}')">Batal</button>`:`<button class="ck" onclick="tk('${sid}','${ds}')" aria-label="Tandakan dah baca"><span class="bx"></span></button>`;
+const ckT=(sid,ds,g,pop)=>g?`<button type="button" class="ck on${pop?" pop":""}" aria-label="Batal tanda bacaan" aria-pressed="true" onclick="ut('${sid}','${ds}')"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button><div class="mu">${ts(new Date(ds+"T00:00:00"))}, ${f12(g)}</div>`:`<button class="ck" onclick="tk('${sid}','${ds}')" aria-label="Tandakan dah baca"><span class="bx"></span></button>`;
 function gnItem(r){const s=S.students.find(x=>x.id===r.sid);if(!s)return"";const g=got(r.sid,r.rd),pop=gtk===r.sid+"|"+r.rd;
 return `<div class="item gni" data-r="${r.id}"><div><div class="nm">${esc(s.name)}</div><div class="mu">${esc(pos(s))}</div><span class="tag abs" style="display:inline-block;margin-top:6px">Ganti · tak hadir ${fd(r.orig)}</span><br><button class="btn s sm" style="margin-top:6px" onclick="go('bacaan','${s.id}')">Buka bacaan</button> <button class="btn s sm" style="margin-top:6px" onclick="gnOpen('${r.id}')">Ubah</button></div><div style="text-align:right"><span class="tag">${esc(tm({time:r.rt,end:r.re})||"--:--")}</span><br>${ckT(r.sid,r.rd,g,pop)}</div></div>`}
 async function gnDec(){const m=$("#v");if(m.dataset.t!=="jadual")return;const c=m.querySelector(".card");
@@ -788,13 +795,31 @@ function decorateAgenda() {
     const name = item.querySelector(".nm");
     if (!name) return;
     item.classList.add("agenda-session");
-    const avatar = document.createElement("span");
-    avatar.className = "agenda-avatar";
-    avatar.setAttribute("aria-hidden", "true");
-    avatar.textContent = name.textContent.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("");
-    name.prepend(avatar);
+    name.classList.add("qira-fit-name");
     name.querySelector(".av")?.remove();
     name.nextElementSibling?.classList.add("agenda-latest");
+    const left=name.parentElement, right=item.lastElementChild;
+    const checkbox=right.querySelector(".ck");
+    if(!checkbox || item.classList.contains("ab") || item.classList.contains("gni")) return;
+    const cancel=right.querySelector('button[onclick^="ut("]');
+    if(cancel){
+      const checked=document.createElement("button");
+      checked.type="button";
+      checked.className=checkbox.className;
+      checked.innerHTML=checkbox.querySelector(".bx").outerHTML;
+      checked.setAttribute("aria-label","Batal tanda bacaan");
+      checked.setAttribute("aria-pressed","true");
+      checked.setAttribute("onclick",cancel.getAttribute("onclick"));
+      checkbox.replaceWith(checked);
+      cancel.remove();
+    }else checkbox.setAttribute("aria-pressed","false");
+    const time=right.querySelector(".tag");
+    if(time)left.append(time);
+    item.classList.add("agenda-compact");
+    left.classList.add("agenda-compact-left");
+    right.classList.add("agenda-compact-right");
+    item.prepend(name);
+
   });
 
   const bulk = grid.querySelector(".agenda-bulk");
@@ -891,12 +916,10 @@ bacaan = keep(function () {
   const students = regd(mkey()).filter(qm).sort(nsort);
   const cards = students.map(student => {
     const latest = lat(student);
-    const initials = student.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("").toUpperCase();
     const open = `go('bacaan','${student.id}')`;
     return `<article class="reading-card">
       <button type="button" class="reading-student" onclick="${open}">
-        <span class="reading-avatar" aria-hidden="true">${esc(initials)}</span>
-        <span><strong>${esc(student.name)}</strong><small>${esc(lt(student))}</small></span>
+        <span><strong class="qira-fit-name">${esc(student.name)}</strong><small>${esc(lt(student))}</small></span>
       </button>
       ${latest ? `<button type="button" class="btn s sm" onclick="${open}" aria-label="Pilih surah untuk ${esc(student.name)}">Surah</button>` : ""}
     </article>`;
@@ -935,7 +958,7 @@ rtab = function () {
       if (status < 3) totals[status]++;
       return `<li><span>${DAYS[date.getDay()]} · ${ts(date)}</span><strong data-status="${status}">${label}</strong></li>`;
     }).join("");
-    return sessions ? `<article class="records-student"><h2>${esc(student.name)}</h2><ul>${sessions}</ul></article>` : "";
+    return sessions ? `<article class="records-student"><h2 class="qira-fit-name">${esc(student.name)}</h2><ul>${sessions}</ul></article>` : "";
   }).join("");
   target.style.overflow = "visible";
   const monthly = document.createElement("details");
@@ -1107,7 +1130,7 @@ function arrangeStudentCard(item) {
   const text = [...name.childNodes].find(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
   if (!text) return;
   const label = document.createElement("span");
-  label.className = "qira-card-name";
+  label.className = "qira-card-name qira-fit-name";
   label.textContent = text.textContent.trim();
   label.title = label.textContent;
   text.replaceWith(label);
@@ -1137,3 +1160,54 @@ function readingHighlight(student) {
   const text = latest ? SN[latest.surah - 1] + " · Ayat " + latest.ayah : "Belum ada tanda";
   return `<div class="qira-reading-highlight">Terkini: <strong>${esc(text)}</strong></div>`;
 }
+
+
+/* Maintain a single line for names across changing viewport widths. */
+function fitStudentNames(){
+  document.querySelectorAll("#v .qira-fit-name").forEach(name=>{
+    if(!name.clientWidth)return;
+    name.style.fontSize="";
+    const natural=parseFloat(getComputedStyle(name).fontSize);
+    if(name.scrollWidth>name.clientWidth){
+      name.style.fontSize=Math.max(10,natural*name.clientWidth/name.scrollWidth)+"px";
+    }
+    name.title=name.textContent.trim();
+  });
+}
+let nameFrame;
+function scheduleNameFit(){
+  cancelAnimationFrame(nameFrame);
+  nameFrame=requestAnimationFrame(fitStudentNames);
+}
+new MutationObserver(scheduleNameFit).observe($("#v"),{childList:true,subtree:true});
+addEventListener("resize",scheduleNameFit);
+document.fonts?.ready.then(scheduleNameFit);
+
+/* Close the keyboard on intentional scrolling or tapping away from text fields. */
+const textField=element=>element?.matches?.('textarea,input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="file"]):not([type="hidden"]):not([type="date"]):not([type="month"]):not([type="time"])');
+let touchStartY=null, keyboardBaseline=window.visualViewport?.height||innerHeight;
+function updateKeyboard(){
+  const viewport=window.visualViewport;
+  const height=viewport?.height||innerHeight;
+  const focused=textField(document.activeElement);
+  if(!focused)keyboardBaseline=Math.max(height,innerHeight);
+  const keyboardOpen=focused && (matchMedia("(pointer:coarse)").matches || keyboardBaseline-height>100);
+  document.body.classList.toggle("qira-keyboard-open",keyboardOpen);
+}
+document.addEventListener("focusin",updateKeyboard);
+document.addEventListener("focusout",()=>setTimeout(updateKeyboard,0));
+window.visualViewport?.addEventListener("resize",updateKeyboard);
+window.addEventListener("resize",updateKeyboard);
+document.addEventListener("touchstart",event=>{
+  touchStartY=event.touches[0]?.clientY??null;
+},{passive:true});
+document.addEventListener("touchmove",event=>{
+  if(touchStartY===null||!textField(document.activeElement)||event.target.closest("input,textarea"))return;
+  if(Math.abs(event.touches[0].clientY-touchStartY)>18){
+    document.activeElement.blur();
+    touchStartY=null;
+  }
+},{passive:true});
+document.addEventListener("pointerdown",event=>{
+  if(textField(document.activeElement)&&!event.target.closest("input,textarea,select,label,[contenteditable]"))document.activeElement.blur();
+},true);
