@@ -1491,7 +1491,45 @@ uzur=function(){
   }
   search.oninput=()=>{for(const b of list.children)b.hidden=!b.textContent.toLowerCase().includes(search.value.toLowerCase())};
   const title=document.createElement("h2");title.textContent=$("#uz-selected-name").textContent;
-  roster.append(search,list);detail.append(title,...[...view.querySelectorAll(".uz-progress,.uz-heading,.uz-list")]);picker.closest(".card").remove();
+    const label=document.createElement("h2");label.className="desktop-uz-roster-title";label.textContent="Pilih Pelajar";
+  roster.append(label,search,list);
+  const intro=document.createElement("p");intro.className="desktop-uz-intro";intro.textContent="Urus topik yang dikecualikan atas sebab uzur syar'ie bagi setiap pelajar.";
+  view.querySelector("h1")?.after(intro);
+  const top=desktopSection("desktop-uz-top"),profile=desktopSection("desktop-uz-profile");
+  const identity=desktopSection("desktop-uz-identity");
+  const selectedUzId=picker.querySelector('[data-uz-student][aria-pressed="true"]')?.dataset.uzStudent; const hasStudent=Boolean(selectedUzId);
+  if(hasStudent){
+    const avatar=document.createElement("img");avatar.src="./icons/uz-avatar.png";avatar.alt="";avatar.className="desktop-uz-avatar";
+    identity.append(avatar);
+  }
+  identity.append(title);profile.append(identity);
+  if(hasStudent){
+    const meta=desktopSection("desktop-uz-meta");
+    meta.innerHTML='<span>Topik uzur syar\'ie: <b>Haid</b> <span class="desktop-uz-symbols" aria-hidden="true"><svg viewBox="0 0 28 24" width="23" height="20" fill="#cc303b"><path d="M12 1C9 3 3 6 3 10a4 4 0 0 0 8 0c0-3 0-6 1-9Z"/><path d="M18 6c2 1 8 5 8 9a4 4 0 0 1-8 0c0-3 1-6 0-9Z"/><path d="M12 14c-2 2-5 4-5 7a3 3 0 0 0 6 0c0-2-1-5-1-7Z"/></svg><span>&#128069;</span></span></span><span class="desktop-uz-period">Tempoh: <b>&mdash;</b></span>';
+    profile.append(meta);
+  }
+  const progress=view.querySelector(".uz-progress");
+  top.append(profile);
+  if(progress){
+    const total=(S.uz||[]).length,studentId=picker.querySelector('[data-uz-student][aria-pressed="true"]')?.dataset.uzStudent;
+    const done=(S.uz||[]).filter(t=>S.uzc?.[studentId]?.[t.id]).length;
+    const pct=total?Math.round(100*done/total):0;
+    const meter=document.createElement("progress");meter.max=total||1;meter.value=done;meter.setAttribute("aria-label","Kemajuan topik");
+    progress.textContent=done+" / "+total+" topik selesai ("+pct+"%)";
+    progress.append(meter);top.append(progress);
+  }
+  detail.append(top,...[...view.querySelectorAll(".uz-heading,.uz-list")]);
+  for(const row of detail.querySelectorAll(".uz-topic")){
+    const check=row.querySelector(".uz-check"),date=row.querySelector(".uz-date"),info=row.querySelector(".uz-topic-details");
+    if(check)row.prepend(check);
+    if(date){
+      const day=(S.uzc?.[selectedUzId]||{})[check?.dataset.uzTopic];
+      const dateLabel=document.createElement("span");dateLabel.className="desktop-uz-date";dateLabel.textContent="Selesai: "+(day?ts(new Date(day+"T00:00:00")):date.textContent);row.append(dateLabel);
+      date.remove();
+    }
+    if(info){const category=info.querySelector("p");if(category)category.textContent=category.textContent.replace(/\s*[·.]\s*$/,"").trim()}
+  }
+  picker.closest(".card").remove();
   split.append(roster,detail);view.append(split);
 };
 qiraDesktop.addEventListener("change",()=>{if($("#owner-login").hidden)render()});

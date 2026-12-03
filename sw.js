@@ -1,7 +1,7 @@
 // Tukar versi ini setiap kali fail aplikasi dalam senarai ini dikemas kini.
 const scope = self.registration.scope;
 const prefix = 'qira-shell:' + scope + ':';
-const cacheName = prefix + 'desktop-adaptive-1';
+const cacheName = prefix + 'desktop-uzur-2';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -9,6 +9,7 @@ const assets = new Set([
   'manifest.webmanifest',
   'icons/qira-tail-192.png',
   'icons/qira-tail-512.png',
+  'icons/uz-avatar.png',
   'data/holidays-my.json',
   'js/auth/config.js',
   'js/auth/session.js',
