@@ -550,7 +550,7 @@ const sd0=sendDlg;sendDlg=function(id){sdid=id;sd0(id)};
 {const b=$("#sd .sh button.btn");if(b){b.className="btn s";b.insertAdjacentHTML("beforebegin",'<button class="btn" style="width:100%;margin-top:8px" onclick="rcpt(sdid)">Kongsi resit (PDF)</button>')}}
 /* ===== V2 ===== */
 const VER="V5";
-document.body.insertAdjacentHTML("beforeend",`<div id="toast"></div><div id="lk"></div><div id="tl" onclick="if(event.target===this)closeTl()"><div class="sh tls"><h3>Alat &amp; Tetapan</h3><div id="tlb"></div><button class="btn s" style="width:100%;margin-top:12px" onclick="closeTl()">Tutup</button></div></div><div id="pf" onclick="if(event.target===this)this.classList.remove('on')"><div class="sh tls" id="pfb"></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="toast"></div><div id="lk"></div><div id="tl" onclick="if(event.target===this)closeTl()"><div class="sh tls" role="dialog" aria-labelledby="qira-tools-title"><div class="qira-tools-head"><span class="qira-tools-handle" aria-hidden="true"></span><h3 id="qira-tools-title">Alat &amp; Tetapan</h3><button type="button" class="qira-tools-close" aria-label="Tutup" onclick="closeTl()">&times;</button></div><div id="tlb"></div></div></div><div id="pf" onclick="if(event.target===this)this.classList.remove('on')"><div class="sh tls" id="pfb"></div></div>`);
 $("header").insertAdjacentHTML("beforeend",`<span class="ver">${VER}</span><button class="gear" onclick="openTools()" aria-label="Alat dan tetapan"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>`);
 const hol=ds=>(S.hol||{})[ds];
 function feeOf(){return 100}
@@ -639,14 +639,14 @@ dl(`Kehadiran-${mkey()}.csv`,csv([["Bil","Nama",...ds.map(d=>`${d.getDate()} ${M
 
 
 
-function closeTl(){$("#tl").classList.remove("on")}
+function closeTl(){const panel=$("#tl");if(!panel.classList.contains("on"))return;panel.classList.remove("on");panel.classList.add("qira-tools-closing");clearTimeout(toolsCloseTimer);toolsCloseTimer=setTimeout(()=>panel.classList.remove("qira-tools-closing"),300)}
 function openTools(){const h=S.hol||{},ar=S.students.filter(s=>s.arch);
 const accountActions=$("#owner-actions");
 $("#tlb").innerHTML=`<div class="tg"><b>Eksport &amp; sandaran</b><button class="btn s sm" onclick="exY()">Yuran ${MN[+mon.slice(5)-1]} (Excel/CSV)</button><button class="btn s sm" onclick="exK()">Kehadiran ${MN[vmn]} (Excel/CSV)</button><button class="btn s sm" onclick="exportBackup()">Muat turun sandaran JSON</button><button class="btn s sm" onclick="exportRecoverySnapshot()">Muat turun salinan pemulihan</button><label for="backup-input">Pilih sandaran</label><input id="backup-input" type="file" accept=".json,application/json" onchange="previewBackup(this)"><button id="backup-restore" class="btn s sm" onclick="restoreBackup()" hidden>Gabung sandaran</button><details id="backup-replace" hidden><summary>Ganti penuh</summary><p>Data yang diganti akan disegerakkan ke peranti lain. Sejarah bayaran dikekalkan.</p><label for="backup-confirm">Taip GANTI untuk mengesahkan</label><input id="backup-confirm" autocomplete="off"><button class="btn d sm" onclick="restoreBackup(true)">Sahkan ganti penuh</button></details><div id="backup-status" class="mu" role="status"></div></div>
 <div class="tg"><b>Cuti / tiada kelas</b><div class="row"><input id="class-holiday-date" type="date"><input id="class-holiday-reason" maxlength="100" placeholder="Sebab (cth. Hari Raya)"></div><button class="btn s sm" onclick="addHol($('#class-holiday-date').value,$('#class-holiday-reason').value)">Tambah cuti</button>${Object.keys(h).sort().map(d=>`<div class="item"><div>${esc(d)} <span class="mu">${esc(h[d])}</span></div><button class="btn d sm" onclick="delHol('${d}')">Buang</button></div>`).join("")}</div>
 <div class="tg"><b>Arkib pelajar (${ar.length})</b>${ar.map(s=>`<div class="item"><div>${esc(s.name)}</div><button class="btn s sm" onclick="unarc('${s.id}')">Pulihkan</button></div>`).join("")||'<div class="mu">Tiada pelajar diarkibkan.</div>'}</div>
 <div class="tg"><b>Kunci PIN</b><label for="device-pin-new">PIN 6 digit</label><input id="device-pin-new" type="password" inputmode="numeric" maxlength="6"><label for="device-pin-password">Kata laluan akaun QIRA</label><input id="device-pin-password" type="password" autocomplete="current-password"><button class="btn s sm" onclick="setDevicePin()">Tetapkan PIN</button> <button class="btn s sm" onclick="lockDevice()">Kunci sekarang</button><div id="device-pin-status" class="mu" role="status"></div></div>
-<div class="tg"><b>Pasang di skrin utama</b><div class="mu">iPhone: butang Kongsi → Tambah ke Skrin Utama. Android (Chrome): menu ⋮ → Tambah ke skrin utama / Pasang app.</div></div><div class="mu" style="text-align:center;margin-top:8px">Versi ${VER}</div>`;const account=document.createElement("section");account.className="tg";account.innerHTML="<b>Akaun &amp; penyegerakan</b>";account.append(accountActions);$("#tlb").prepend(account);$("#tl").classList.add("on")}
+<div class="tg"><b>Pasang di skrin utama</b><div class="mu">iPhone: butang Kongsi → Tambah ke Skrin Utama. Android (Chrome): menu ⋮ → Tambah ke skrin utama / Pasang app.</div></div><div class="mu" style="text-align:center;margin-top:8px">Versi ${VER}</div>`;const account=document.createElement("section");account.className="tg";account.innerHTML="<b>Akaun &amp; penyegerakan</b>";account.append(accountActions);$("#tlb").prepend(account);const panel=$("#tl");clearTimeout(toolsCloseTimer);panel.classList.remove("qira-tools-closing");panel.classList.add("on")}
 
 
 
@@ -921,7 +921,7 @@ bacaan = keep(function () {
       <button type="button" class="reading-student" onclick="${open}">
         <span><strong class="qira-fit-name">${esc(student.name)}</strong><small>${esc(lt(student))}</small></span>
       </button>
-      ${latest ? `<button type="button" class="btn s sm" onclick="${open}" aria-label="Pilih surah untuk ${esc(student.name)}">Surah</button>` : ""}
+      ${latest ? `<button type="button" class="btn s sm qira-surah-primary" onclick="${open}" aria-label="Pilih surah untuk ${esc(student.name)}">Surah</button>` : ""}
     </article>`;
   }).join("");
   $("#v").innerHTML = `<h1 class="reading-title">Bacaan</h1>
@@ -1053,10 +1053,11 @@ uzur = function () {
   const completed = topics.filter(topic => progress[topic.id]).length;
   $("#v").innerHTML = `<h1 class="reading-title">Uzur Syar’ie</h1>
     <div class="card">
-      <label for="uz-student">Pelajar</label>
-      <select id="uz-student" ${student ? "" : "disabled"}>${students.length ? students.map(entry =>
-        `<option value="${esc(entry.id)}" ${entry === student ? "selected" : ""}>${esc(entry.name)}</option>`
-      ).join("") : "<option>Tiada pelajar berdaftar</option>"}</select>
+      <label id="uz-student-label">Pelajar</label>
+      <div class="uz-picker">
+        <button type="button" id="uz-student" aria-labelledby="uz-student-label uz-selected-name" aria-expanded="false" aria-controls="uz-student-options" ${student?"":"disabled"}><span id="uz-selected-name">${esc(student?.name||"Tiada pelajar berdaftar")}</span><span aria-hidden="true">⌄</span></button>
+        <div id="uz-student-options" class="uz-options" hidden>${students.map(entry=>`<button type="button" data-uz-student="${esc(entry.id)}" aria-pressed="${entry===student}">${esc(entry.name)}</button>`).join("")}</div>
+      </div>
     </div>
     ${student ? `<p class="uz-progress" role="status"><strong>${completed} / ${topics.length}</strong> topik selesai</p>` : ""}
     <div class="uz-heading"><h2>Kisah &amp; topik</h2><button class="btn sm" onclick="uzOpen()">+ Tambah topik</button></div>
@@ -1068,11 +1069,20 @@ uzur = function () {
 ${student ? `<button type="button" class="ck uz-check ${date ? "on" : ""}${ltz===student.id+"|"+topic.id?" pop":""}" data-uz-topic="${esc(topic.id)}" aria-label="Tanda selesai ${esc(topic.t)}" aria-pressed="${Boolean(date)}"><span class="bx">${date ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ""}</span></button>` : ""}
 </article>`;
     }).join("") || '<p class="mu">Belum ada kisah atau topik.</p>'}</div>`;
-  $("#uz-student").onchange = event => {
-    uzStudentId = event.target.value;
-    uzur();
-    $("#uz-student").focus();
+  const picker=$("#uz-student"), options=$("#uz-student-options");
+  picker.onclick=()=>{
+    options.hidden=!options.hidden;
+    picker.setAttribute("aria-expanded",String(!options.hidden));
   };
+  for(const option of options.querySelectorAll("[data-uz-student]")){
+    option.onclick=()=>{
+      options.hidden=true;
+      picker.setAttribute("aria-expanded","false");
+      uzStudentId=option.dataset.uzStudent;
+      uzur();
+    };
+  }
+
   for (const button of $("#v").querySelectorAll("[data-uz-topic]")) {
     button.onclick = () => {
       const topicId = button.dataset.uzTopic;
@@ -1145,13 +1155,21 @@ function arrangeStudentCard(item) {
 const renderStudentCardsLayout = pelajar;
 pelajar = function () {
   renderStudentCardsLayout();
-  $("#v").querySelectorAll(".student-directory > .item").forEach(arrangeStudentCard);
+  for(const item of $("#v").querySelectorAll(".student-directory > .item")){
+    arrangeStudentCard(item);
+    compactStudentRow(item);
+  }
+
 };
 
 const renderFeeCardsLayout = yuran;
 yuran = function () {
   renderFeeCardsLayout();
-  $("#v").querySelectorAll(".fees-list > .item").forEach(arrangeStudentCard);
+  for(const item of $("#v").querySelectorAll(".fees-list > .item")){
+    arrangeStudentCard(item);
+    compactFeeRow(item);
+  }
+
 };
 
 
@@ -1211,3 +1229,145 @@ document.addEventListener("touchmove",event=>{
 document.addEventListener("pointerdown",event=>{
   if(textField(document.activeElement)&&!event.target.closest("input,textarea,select,label,[contenteditable]"))document.activeElement.blur();
 },true);
+
+
+/* Student and payment details use one accessible, reversible modal. */
+const listDialog=document.createElement("dialog");
+listDialog.className="qira-list-dialog";
+listDialog.setAttribute("aria-labelledby","qira-list-title");
+document.body.append(listDialog);
+let listDialogKind="";
+function closeListDialog(){
+  if(listDialog.open)listDialog.close();
+  listDialogKind="";
+}
+function dismissListDialog(){
+  const reset=listDialogKind==="student" && cd!==null;
+  closeListDialog();
+  if(reset){cd=null;pelajar()}
+}
+listDialog.addEventListener("cancel",event=>{event.preventDefault();dismissListDialog()});
+listDialog.addEventListener("click",event=>{if(event.target===listDialog)dismissListDialog()});
+function openListDialog(title,body,kind){
+  document.activeElement?.blur();
+  listDialogKind=kind;
+  listDialog.innerHTML='<section class="qira-list-dialog-content"><div class="qira-dialog-heading"><h2 id="qira-list-title"></h2><button type="button" class="qira-dialog-close" aria-label="Tutup">×</button></div><div class="qira-dialog-body"></div></section>';
+  listDialog.querySelector("h2").textContent=title;
+  listDialog.querySelector(".qira-dialog-close").onclick=dismissListDialog;
+  listDialog.querySelector(".qira-dialog-body").append(body);
+  if(!listDialog.open)listDialog.showModal();
+}
+function rowNameButton(name,action,arrow=false){
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="qira-list-name";
+  const label=document.createElement("span");
+  label.className="qira-fit-name";
+  label.textContent=name;
+  button.append(label);
+  if(arrow){
+    const chevron=document.createElement("span");
+    chevron.className="qira-list-chevron";
+    chevron.setAttribute("aria-hidden","true");
+    chevron.textContent="›";
+    button.append(chevron);
+  }
+  button.onclick=action;
+  return button;
+}
+function compactStudentRow(item){
+  const name=item.querySelector(".qira-card-name");
+  if(!name)return; // An active editing form must remain available.
+  const title=name.textContent;
+  const body=document.createElement("div");
+  body.className="qira-student-info";
+  const details=item.firstElementChild.cloneNode(true);
+  details.querySelector(".nm")?.remove();
+  body.append(details);
+  const actions=item.lastElementChild.cloneNode(true);
+  actions.classList.add("qira-dialog-actions");
+  actions.querySelectorAll("button").forEach(button=>{
+    button.addEventListener("click",closeListDialog,true);
+  });
+  body.append(actions);
+  const open=()=>openListDialog(title,body,"student");
+  const confirming=Boolean(item.querySelector('button[onclick^="unreg("]'));
+  item.classList.add("qira-compact-row");
+  item.replaceChildren(rowNameButton(title,open,true));
+  if(confirming)open();
+}
+function feeDetails(student,month,paid){
+  const body=document.createElement("div");
+  const monthName=MN[+month.slice(5)-1]+" "+month.slice(0,4);
+  const timestamp=(S.paidAt||{})[month+"|"+student.id];
+  const info=document.createElement("dl");
+  info.className="qira-fee-info";
+  info.innerHTML=`<div><dt>Bulan yuran</dt><dd>${esc(monthName)}</dd></div><div><dt>Jumlah yuran</dt><dd>RM ${feeOf(student).toFixed(2)}</dd></div><div><dt>Status</dt><dd class="${paid?"qira-paid-status":""}">${paid?"Dah bayar":"Belum bayar"}</dd></div>${paid&&timestamp?`<div><dt>Tarikh bayaran</dt><dd>${esc(fmtAt(timestamp))}</dd></div>`:""}`;
+  body.append(info);
+  if(paid){
+    const actions=document.createElement("div");
+    actions.className="qira-dialog-actions";
+    actions.innerHTML='<button type="button" class="btn s sm">Resit</button><button type="button" class="btn s sm">Batal</button>';
+    actions.children[0].onclick=()=>rcpt(student.id);
+    actions.children[1].onclick=()=>confirmFeeCancellation(student,month);
+    body.append(actions);
+  }
+  openListDialog(student.name,body,"fee");
+}
+function confirmFeeCancellation(student,month){
+  const body=document.createElement("div");
+  body.innerHTML='<p class="qira-confirm-copy">Batalkan bayaran pelajar ini?</p><p class="mu"></p><div class="qira-dialog-actions"><button type="button" class="btn s sm">Kembali</button><button type="button" class="btn d sm">Ya, batalkan</button></div>';
+  body.querySelector(".mu").textContent=student.name+" · "+MN[+month.slice(5)-1]+" "+month.slice(0,4);
+  const buttons=body.querySelectorAll("button");
+  buttons[0].onclick=()=>feeDetails(student,month,true);
+  buttons[1].onclick=()=>{
+    closeListDialog();
+    if(mon===month && (S.paid[month]||[]).includes(student.id))pay(student.id);
+  };
+  openListDialog("Pengesahan pembatalan",body,"fee");
+}
+function compactFeeRow(item){
+  const name=item.querySelector(".qira-card-name");
+  const mark=item.querySelector(".ck");
+  const control=item.querySelector('button[onclick^="pay("]');
+  if(!name||!mark||!control)return;
+  const id=control.getAttribute("onclick").match(/'([^']+)'/)?.[1];
+  const student=stu(id),month=mon;
+  if(!student)return;
+  const paid=mark.classList.contains("on");
+  const checkbox=document.createElement("button");
+  checkbox.type="button";
+  checkbox.className=mark.className;
+  checkbox.innerHTML=mark.innerHTML;
+  checkbox.setAttribute("aria-label",(paid?"Batalkan bayaran ":"Tandakan bayaran ")+student.name);
+  checkbox.setAttribute("aria-pressed",String(paid));
+  checkbox.onclick=()=>paid?confirmFeeCancellation(student,month):pay(id);
+  item.classList.add("qira-compact-row","qira-fee-row");
+  item.replaceChildren(rowNameButton(student.name,()=>feeDetails(student,month,paid)),checkbox);
+}
+function closeUzPicker(event){
+  const options=$("#uz-student-options");
+  if(!options||options.hidden)return;
+  if(event.type==="keydown"&&event.key!=="Escape")return;
+  if(event.type==="pointerdown"&&event.target.closest(".uz-picker"))return;
+  options.hidden=true;
+  $("#uz-student").setAttribute("aria-expanded","false");
+}
+document.addEventListener("pointerdown",closeUzPicker);
+document.addEventListener("keydown",closeUzPicker);
+
+/* Settings sheet: dismiss on backdrop tap or gesture, keep native page scrolling. */
+let toolsCloseTimer;
+const toolsPanel=$("#tl");
+let toolsTouch=null;
+toolsPanel.addEventListener("touchstart",event=>{
+  toolsTouch=event.target===toolsPanel?event.touches[0].clientY:null;
+},{passive:true});
+toolsPanel.addEventListener("touchmove",event=>{
+  if(toolsTouch!==null && Math.abs(event.touches[0].clientY-toolsTouch)>8){toolsTouch=null;closeTl()}
+},{passive:true});
+toolsPanel.addEventListener("touchend",()=>{toolsTouch=null},{passive:true});
+toolsPanel.addEventListener("touchcancel",()=>{toolsTouch=null},{passive:true});
+toolsPanel.addEventListener("wheel",event=>{if(event.target===toolsPanel)closeTl()},{passive:true});
+window.addEventListener("scroll",()=>{if(toolsPanel.classList.contains("on"))closeTl()},{passive:true});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&toolsPanel.classList.contains("on"))closeTl()});
