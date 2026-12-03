@@ -1371,3 +1371,127 @@ toolsPanel.addEventListener("touchcancel",()=>{toolsTouch=null},{passive:true});
 toolsPanel.addEventListener("wheel",event=>{if(event.target===toolsPanel)closeTl()},{passive:true});
 window.addEventListener("scroll",()=>{if(toolsPanel.classList.contains("on"))closeTl()},{passive:true});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&toolsPanel.classList.contains("on"))closeTl()});
+/* Desktop presentation only. Reuse existing data and actions, never duplicate writes. */
+const qiraDesktop=matchMedia("(min-width: 900px)");
+let desktopStudentName=null,desktopReadingQuery="";
+function desktopSection(cls){const e=document.createElement("section");e.className=cls;return e}
+function desktopReadingLayout(){
+  if(!qiraDesktop.matches)return;
+  const view=$("#v"),student=stu(sel);
+  if(!student||view.querySelector(".desktop-reading"))return;
+  const detail=desktopSection("desktop-pane desktop-reading-detail");
+  detail.append(...view.childNodes); 
+  const grid=detail.querySelector(".gr");
+  if(grid){
+    const head=desktopSection("desktop-surah-head");head.innerHTML="<span>Surah</span><span>Jumlah ayat</span><span>Bacaan (ayat)</span><span>Status</span>";grid.before(head);
+    [...grid.children].forEach((button,i)=>{
+      const v=R(student,rt,i+1),done=v>=AC[i];
+      button.innerHTML="<span>"+esc((i+1)+". "+SN[i])+"</span><span>"+AC[i]+"</span><span>"+v+" / "+AC[i]+"</span><span class=desktop-surah-status>"+(done?"Selesai":v?"Sedang dibaca":"Belum mula")+"</span>";
+    });
+  }
+  const roster=desktopSection("desktop-pane desktop-roster");
+  const heading=document.createElement("h1");heading.textContent="Bacaan";
+  const month=document.createElement("div");month.className="desktop-month";month.innerHTML=mnav();
+  const search=document.createElement("input");search.type="search";search.placeholder="Cari nama pelajar";search.setAttribute("aria-label",search.placeholder);search.value=desktopReadingQuery;
+  const list=desktopSection("desktop-name-list");
+  for(const entry of regd(mkey()).sort(nsort)){
+    const button=rowNameButton(entry.name,()=>{sel=entry.id;sur=null;render()},true);
+    button.classList.toggle("selected",entry.id===student.id);button.setAttribute("aria-pressed",String(entry.id===student.id));
+    list.append(button);
+  }
+  function filter(){desktopReadingQuery=search.value;for(const b of list.children)b.hidden=!b.textContent.toLowerCase().includes(search.value.toLowerCase())}
+  search.oninput=filter;filter();roster.append(month,search,list);
+  const split=desktopSection("desktop-split desktop-reading");split.append(roster,detail);view.append(heading,split);
+}
+const desktopOriginalSurahs=surahs,desktopOriginalAyat=ayat,desktopOriginalBacaan=bacaan;
+surahs=function(student){desktopOriginalSurahs(student);desktopReadingLayout()};
+ayat=function(student){desktopOriginalAyat(student);desktopReadingLayout()};
+bacaan=function(){
+  if(qiraDesktop.matches){const registered=regd(mkey()).sort(nsort);if(!registered.some(s=>s.id===sel)){sel=registered[0]?.id||null;sur=null;tabs()}}
+  desktopOriginalBacaan();
+};
+const desktopOriginalDialog=openListDialog;
+openListDialog=function(title,body,kind){
+  const pane=$("#v .desktop-student-detail");
+  if(qiraDesktop.matches&&kind==="student"&&pane&&!body.querySelector('button[onclick^="unreg("]')){
+    desktopStudentName=title;
+    const h=document.createElement("h2");h.textContent=title;
+    pane.replaceChildren(h,body);
+    for(const b of $("#v").querySelectorAll(".student-directory .qira-list-name")){const selected=b.querySelector("span")?.textContent===title;b.classList.toggle("selected",selected);b.setAttribute("aria-pressed",String(selected))}
+    return;
+  }
+  desktopOriginalDialog(title,body,kind);
+};
+const desktopOriginalPelajar=pelajar;
+pelajar=function(){
+  desktopOriginalPelajar();
+  if(!qiraDesktop.matches)return;
+  const directory=$("#v .student-directory");if(!directory)return;
+  const split=desktopSection("desktop-split desktop-students"),pane=desktopSection("desktop-pane desktop-student-detail");
+  directory.before(split);split.append(directory,pane);
+  const names=[...directory.querySelectorAll(".qira-list-name")];
+  const selected=names.find(b=>b.querySelector("span")?.textContent===desktopStudentName)||names[0];
+  if(selected)selected.click();else pane.textContent="Tiada pelajar dipilih.";
+};
+const desktopOriginalFeeRow=compactFeeRow;
+compactFeeRow=function(item){
+  const control=item.querySelector('button[onclick^="pay("]');
+  const id=control?.getAttribute("onclick").match(/'([^']+)'/)?.[1];
+  desktopOriginalFeeRow(item);
+  if(!qiraDesktop.matches||!id||!item.classList.contains("qira-fee-row"))return;
+  const student=stu(id),paid=(S.paid[mon]||[]).includes(id),mark=item.querySelector(".ck"),name=item.querySelector(".qira-list-name");
+  const amount=document.createElement("span");amount.textContent="RM "+feeOf(student).toFixed(2);
+  const status=document.createElement("span");status.className="desktop-fee-status "+(paid?"paid":"unpaid");status.textContent=paid?"Dah bayar":"Belum bayar";
+  const date=document.createElement("span");date.textContent=paid&&S.paidAt?.[mon+"|"+id]?fmtAt(S.paidAt[mon+"|"+id]):"—";
+  const receipt=document.createElement("span");
+  if(paid){const b=document.createElement("button");b.className="btn s sm";b.textContent="Resit";b.onclick=()=>rcpt(id);receipt.append(b)}else receipt.textContent="—";
+  item.replaceChildren(name,amount,status,date,mark,receipt);
+};
+const desktopOriginalYuran=yuran;
+yuran=function(){
+  desktopOriginalYuran();
+  if(!qiraDesktop.matches)return;
+  const list=$("#v .fees-list");if(!list||!list.querySelector(".qira-fee-row"))return;
+  const header=desktopSection("desktop-fee-header");
+  for(const label of ["Nama pelajar","Yuran","Status","Tarikh bayaran","Bayar","Resit"]){const span=document.createElement("span");span.textContent=label;header.append(span)}
+  list.prepend(header);
+};
+const desktopOriginalRtab=rtab;
+rtab=function(){
+  desktopOriginalRtab();
+  if(!qiraDesktop.matches)return;
+  const target=$("#rt"),monthly=target.querySelector(".records-monthly"),week=target.querySelector(".records-week"),list=target.querySelector(".records-list");
+  const students=regd(mkey()).filter(qm).sort(nsort),weeks=weeksOf(vy,vmn);
+  const table=document.createElement("table");table.className="desktop-record-table";
+  table.innerHTML='<thead><tr><th>Nama pelajar</th>'+weeks.map((w,i)=>'<th>M'+(i+1)+'</th>').join("")+'</tr></thead><tbody>'+students.map(s=>'<tr><th scope="row">'+esc(s.name)+'</th>'+weeks.map(w=>{
+    const days=Array.from({length:7},(_,i)=>addD(w,i)).filter(d=>got(s.id,iso(d)));
+    if(!days.length)return '<td>'+ (exc(s,w)?'<span class="desktop-date single">Cuti/Ganti</span>':'—')+'</td>';
+    const complete=days.length>=s.sessions.length;
+    return '<td>'+days.map(d=>'<span class="desktop-date '+(complete?"complete":"single")+'">'+esc(ts(d))+'</span>').join("")+'</td>';
+  }).join("")+'</tr>').join("")+'</tbody>';
+  monthly.open=true;monthly.replaceChildren(document.createElement("summary"),table);
+  monthly.firstChild.textContent="Rekod sebulan";
+  const legend=desktopSection("desktop-record-legend");legend.innerHTML='<span class="desktop-date complete">Sesi lengkap</span><span class="desktop-date single">Sesi belum lengkap</span><span>— Belum direkodkan</span>';monthly.append(legend);
+  const weekly=document.createElement("details");weekly.className="desktop-weekly";weekly.innerHTML="<summary>Lihat rekod mingguan</summary>";weekly.append(week,list);
+  target.querySelector(".records-totals")?.remove();
+  target.prepend(monthly);target.append(weekly);
+};
+const desktopOriginalUzur=uzur;
+uzur=function(){
+  desktopOriginalUzur();
+  if(!qiraDesktop.matches)return;
+  const view=$("#v"),picker=view.querySelector(".uz-picker");if(!picker)return;
+  const roster=desktopSection("desktop-pane desktop-roster"),detail=desktopSection("desktop-pane desktop-uz-detail"),split=desktopSection("desktop-split desktop-uz");
+  const search=document.createElement("input");search.type="search";search.placeholder="Cari nama pelajar";search.setAttribute("aria-label",search.placeholder);
+  const list=desktopSection("desktop-name-list");
+  for(const option of picker.querySelectorAll("[data-uz-student]")){
+    const b=rowNameButton(option.textContent,()=>option.click(),true);
+    b.classList.toggle("selected",option.getAttribute("aria-pressed")==="true");
+    b.setAttribute("aria-pressed",option.getAttribute("aria-pressed"));list.append(b);
+  }
+  search.oninput=()=>{for(const b of list.children)b.hidden=!b.textContent.toLowerCase().includes(search.value.toLowerCase())};
+  const title=document.createElement("h2");title.textContent=$("#uz-selected-name").textContent;
+  roster.append(search,list);detail.append(title,...[...view.querySelectorAll(".uz-progress,.uz-heading,.uz-list")]);picker.closest(".card").remove();
+  split.append(roster,detail);view.append(split);
+};
+qiraDesktop.addEventListener("change",()=>{if($("#owner-login").hidden)render()});
