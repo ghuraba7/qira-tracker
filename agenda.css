@@ -607,3 +607,18 @@ body:has(#v[data-t]) #v{padding-left:18px;padding-right:18px}
 #v[data-t="uzur"] .desktop-uz-detail .uz-topic{grid-template-columns:26px minmax(0,1fr)}
 #v[data-t="uzur"] .desktop-uz-date{grid-column:2}
 }
+
+/* Mobile Uzur picker: keep options inside the card's normal layout.
+   The shared card clips overflow, so an absolutely positioned list was hidden. */
+@media(max-width:899px){
+  #v[data-t="uzur"] #uz-student-options{
+    position:static;
+    margin-top:6px;
+    max-height:230px;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    overscroll-behavior:contain;
+    box-shadow:none;
+  }
+  #v[data-t="uzur"] #uz-student-options[hidden]{display:none!important}
+}
