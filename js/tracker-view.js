@@ -782,7 +782,7 @@ function decorateAgenda() {
 
   const grid = document.createElement("div");
   grid.className = "agenda-grid";
-  grid.innerHTML = '<section class="agenda-sessions"><div class="agenda-label card"><div class="agenda-session-heading"><h2></h2><span></span></div><div class="agenda-bulk"></div></div><p class="card agenda-empty"></p></section><section class="agenda-summary"><h2>Ringkasan hari dipilih</h2><dl></dl></section>';
+  grid.innerHTML = '<section class="agenda-sessions"><div class="agenda-label card"><div class="agenda-session-heading"><h2></h2><div class="agenda-number-line"><span class="agenda-session-number"></span><span class="agenda-session-unit">sesi</span></div></div><div class="agenda-bulk"></div><div class="agenda-session-footer"><span class="agenda-session-status"></span><span class="agenda-session-date"></span></div></div><p class="card agenda-empty"></p></section><section class="agenda-summary"><h2>Ringkasan hari dipilih</h2><dl></dl></section>';
   controls.after(grid);
   const sessions = grid.querySelector(".agenda-sessions");
   days.forEach(day => sessions.append(day));
@@ -837,7 +837,21 @@ function decorateAgenda() {
     const absent = cards.filter(item => item.classList.contains("ab")).length;
     subtitle.textContent = dateLabel(date);
     grid.querySelector(".agenda-label h2").textContent = key === today ? "Sesi hari ini" : `Sesi ${DAYS[date.getDay()]}`;
-    grid.querySelector(".agenda-label span").textContent = `${cards.length} sesi`;
+        const number=grid.querySelector(".agenda-session-number");
+    const count=String(cards.length).padStart(2,"0");
+    if(number.textContent!==count){
+      number.textContent=count;
+      number.classList.remove("agenda-number-roll");void number.offsetWidth;number.classList.add("agenda-number-roll");
+    }
+    grid.querySelector(".agenda-session-status").textContent=cards.length?"Sesi dijadualkan":"Tiada sesi dijadualkan";
+    grid.querySelector(".agenda-session-date").textContent=DAYS[date.getDay()]+", "+ts(date);
+    for(const button of bulk.querySelectorAll("button")){
+      if(button.dataset.iconReady)continue;
+      const label=button.textContent.trim(),holiday=label==="Cuti";
+      button.dataset.iconReady="1";button.setAttribute("aria-label",label);button.title=label;
+      button.innerHTML=holiday?'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16M3 3l18 18"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 12 5 5L18 6M12 17l10-10"/></svg>';
+      button.classList.toggle("agenda-holiday-icon",holiday);
+    }
     grid.querySelector("dl").innerHTML = `<div><dt>Dijadualkan</dt><dd>${cards.length}</dd></div>
       <div><dt>Dah baca</dt><dd>${completed}</dd></div>
       <div><dt>Tak hadir</dt><dd>${absent}</dd></div>
@@ -1533,3 +1547,65 @@ uzur=function(){
   split.append(roster,detail);view.append(split);
 };
 qiraDesktop.addEventListener("change",()=>{if($("#owner-login").hidden)render()});
+
+/* Wheel picker: native scrolling with snap, then commit only when motion stops. */
+function openUzWheel(entries,currentId,choose){
+  if(!entries.length)return;
+  const dialog=document.createElement("dialog");dialog.className="uz-wheel-dialog";
+  dialog.setAttribute("aria-label","Pilih pelajar");
+  dialog.innerHTML='<div class="uz-wheel-title">Pilih pelajar</div><div class="uz-wheel-window"><div class="uz-wheel-selection"></div><div class="uz-wheel-scroll" tabindex="0" role="listbox" aria-label="Senarai pelajar"></div></div>';
+  const wheel=dialog.querySelector(".uz-wheel-scroll");
+  entries.forEach((entry,i)=>{
+    const b=document.createElement("button");b.type="button";b.className="uz-wheel-option";b.setAttribute("role","option");b.textContent=entry.name;b.dataset.index=i;wheel.append(b);
+  });
+  document.body.append(dialog);dialog.showModal();
+  const height=48;let active=Math.max(0,entries.findIndex(e=>e.id===currentId)),timer,pressed=false,ready=false,finished=false;
+  const paint=()=>{
+    active=Math.max(0,Math.min(entries.length-1,Math.round(wheel.scrollTop/height)));
+    [...wheel.children].forEach((el,i)=>{
+      const distance=Math.abs(i-wheel.scrollTop/height);
+      el.style.opacity=String(Math.max(.22,1-distance*.27));
+      el.style.transform="scale("+Math.max(.84,1-distance*.065)+")";
+      el.setAttribute("aria-selected",String(i===active));
+    });
+  };
+  function close(commit){
+    if(finished)return;finished=true;clearTimeout(timer);
+    dialog.classList.add("closing");setTimeout(()=>{dialog.close();dialog.remove();if(commit)choose(entries[active].id)},180);
+  }
+  function settle(){
+    clearTimeout(timer);if(!ready||pressed||finished)return;
+    timer=setTimeout(()=>{paint();close(true)},300);
+  }
+  wheel.scrollTop=active*height;paint();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true}));
+  wheel.addEventListener("scroll",()=>{paint();settle()},{passive:true});
+  wheel.addEventListener("pointerdown",()=>{pressed=true;clearTimeout(timer)});
+  function release(){if(!pressed)return;pressed=false;settle()}
+  wheel.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")release()});wheel.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")release()});
+  wheel.addEventListener("touchstart",()=>{pressed=true;clearTimeout(timer)},{passive:true});
+  wheel.addEventListener("touchend",release,{passive:true});wheel.addEventListener("touchcancel",release,{passive:true});
+  wheel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||finished)return;active=Number(b.dataset.index);wheel.scrollTop=active*height;paint();close(true)});
+  wheel.addEventListener("keydown",e=>{
+    if(["ArrowDown","ArrowUp","Home","End"].includes(e.key)){
+      e.preventDefault();active=e.key==="Home"?0:e.key==="End"?entries.length-1:Math.max(0,Math.min(entries.length-1,active+(e.key==="ArrowDown"?1:-1)));wheel.scrollTop=active*height;paint();settle();
+    }else if(e.key==="Enter"){e.preventDefault();close(true)}
+  });
+  dialog.addEventListener("cancel",e=>{e.preventDefault();close(false)});
+  dialog.addEventListener("click",e=>{if(e.target===dialog)close(false)});
+}
+const uzBeforeWheel=uzur;
+uzur=function(){
+  uzBeforeWheel();
+  const students=S.students.filter(entry=>!entry.arch&&Object.keys(entry.reg||{}).length).sort(nsort);
+  if(!students.length)return;
+  const current=students.find(s=>s.id===uzStudentId)||students[0];
+  const open=()=>openUzWheel(students,current.id,id=>{uzStudentId=id;uzur()});
+  const mobile=$("#uz-student");
+  if(mobile){mobile.onclick=open;mobile.setAttribute("aria-haspopup","dialog");mobile.removeAttribute("aria-controls");mobile.removeAttribute("aria-expanded")}
+  else{
+    const roster=$("#v .desktop-uz .desktop-roster");if(!roster)return;
+    const button=rowNameButton(current.name,open,true);button.classList.add("uz-wheel-trigger");button.setAttribute("aria-label","Pilih pelajar: "+current.name);button.setAttribute("aria-haspopup","dialog");
+    roster.querySelector("h2").after(button);
+  }
+};

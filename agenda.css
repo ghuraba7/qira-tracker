@@ -622,3 +622,40 @@ body:has(#v[data-t]) #v{padding-left:18px;padding-right:18px}
   }
   #v[data-t="uzur"] #uz-student-options[hidden]{display:none!important}
 }
+
+/* Approved session control card, shared across phone and desktop. */
+#v .agenda-label.card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:24px;row-gap:16px;background:#123c32;color:white;border:0;border-radius:22px;padding:16px 15px;margin-bottom:12px;box-shadow:none}
+#v .agenda-label .agenda-session-heading h2{font:500 12px/1.4 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:#b8d0c3;margin:0 0 7px}
+#v .agenda-number-line{display:flex;align-items:baseline;gap:9px;overflow:hidden}
+#v .agenda-label .agenda-session-number{font:600 38px/1.05 system-ui,sans-serif;color:#d6b875;font-variant-numeric:tabular-nums}
+#v .agenda-label .agenda-session-unit{font:400 15px system-ui;color:white}
+#v .agenda-label .agenda-bulk .dact{display:flex;gap:9px;margin:0}
+#v .agenda-label .agenda-bulk button{width:48px;height:48px;min-height:48px;display:grid;place-items:center;background:#285247;color:white;border:0;border-radius:15px;padding:0;margin:0;transition:transform .2s cubic-bezier(.2,1.7,.5,1),box-shadow .2s}
+#v .agenda-label .agenda-bulk button.agenda-holiday-icon{color:#d6b875}
+#v .agenda-label .agenda-bulk button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#v .agenda-label .agenda-bulk button:active{transform:scale(.91);box-shadow:0 0 12px #d6b87560}
+#v .agenda-session-footer{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:12px;border-top:2px solid #486b60}
+#v .agenda-label .agenda-session-status{color:#d6b875;font:400 12px/1.3 system-ui}
+#v .agenda-session-status::before{content:"";display:inline-block;width:9px;height:9px;background:#d6b875;border-radius:50%;margin-right:6px}
+#v .agenda-label .agenda-session-date{color:white;font:400 12px/1.3 system-ui;text-align:right}
+.agenda-number-roll{animation:agenda-roll .28s ease-out}
+@keyframes agenda-roll{from{transform:translateY(55%);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(min-width:900px){#v .agenda-label.card{padding:20px 24px;column-gap:40px;row-gap:18px}#v .agenda-label .agenda-session-number{font-size:46px}#v .agenda-label .agenda-bulk button{width:56px;height:56px}}
+@media(max-width:350px){#v .agenda-label.card{column-gap:12px;padding:14px 12px}#v .agenda-label .agenda-bulk button{width:44px;height:44px;min-height:44px}}
+.uz-wheel-dialog{border:0;border-radius:20px;background:#123c32;color:white;width:min(350px,calc(100% - 32px));padding:16px 12px;box-shadow:0 16px 50px #0004;overflow:hidden;animation:uz-wheel-in .2s ease-out}
+.uz-wheel-dialog::backdrop{background:#0004}
+.uz-wheel-title{text-align:center;font:500 14px system-ui;color:#d6b875;margin-bottom:8px}
+.uz-wheel-window{position:relative;overflow:hidden}
+.uz-wheel-selection{position:absolute;pointer-events:none;inset:96px 0 auto;height:48px;border-radius:9px;background:#285247}
+.uz-wheel-scroll{box-sizing:border-box;height:240px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:96px 0;position:relative;touch-action:pan-y;outline:0}
+.uz-wheel-scroll::-webkit-scrollbar{display:none}
+.uz-wheel-option{display:block;width:100%;height:48px;scroll-snap-align:center;scroll-snap-stop:normal;background:transparent;border:0;color:white;font:500 15px/1.2 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px;cursor:pointer}
+.uz-wheel-option[aria-selected=true]{color:#f4e0ad;font-weight:650}
+.uz-wheel-dialog.closing{animation:uz-wheel-out .18s ease-in forwards;pointer-events:none}
+@keyframes uz-wheel-in{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes uz-wheel-out{to{opacity:0;transform:translateY(12px) scale(.97)}}
+#v .uz-wheel-trigger{background:#e7eee8;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+@media(prefers-reduced-motion:reduce){.agenda-number-roll,.uz-wheel-dialog,.uz-wheel-dialog.closing{animation:none}#v .agenda-label .agenda-bulk button{transition:none}}
+#v .agenda-label .agenda-session-heading{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0}
+#v .agenda-label .agenda-session-heading h2{margin:0}
+#v .agenda-label .agenda-number-line{padding:3px 0;max-width:100%}
