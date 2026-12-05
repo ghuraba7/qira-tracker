@@ -1548,59 +1548,89 @@ uzur=function(){
 };
 qiraDesktop.addEventListener("change",()=>{if($("#owner-login").hidden)render()});
 
-/* Wheel picker: native scrolling with snap, then commit only when motion stops. */
+/* A cylindrical projection driven by native inertial scroll. The visible faces
+   are stationary DOM nodes on a circular surface, not a translated list. */
 function openUzWheel(entries,currentId,choose,anchor){
-  if(!entries.length)return;
-  if(!anchor||document.querySelector(".uz-wheel-dialog"))return;
-  const dialog=document.createElement("div");dialog.className="uz-wheel-dialog";dialog.setAttribute("role","group");
-  dialog.setAttribute("aria-label","Pilih pelajar");
-  dialog.innerHTML='<div class="uz-wheel-window"><div class="uz-wheel-selection"></div><div class="uz-wheel-scroll" tabindex="0" role="listbox" aria-label="Senarai pelajar"></div></div>';
-  const wheel=dialog.querySelector(".uz-wheel-scroll");
+  if(!entries.length||!anchor||document.querySelector(".uz-wheel-dialog"))return;
+  const dialog=document.createElement("div");dialog.className="uz-wheel-dialog";
+  dialog.innerHTML='<div class="uz-wheel-window"><div class="uz-wheel-selection"></div><div class="uz-cylinder-stage" aria-hidden="true"></div><div class="uz-wheel-scroll" tabindex="0" role="listbox" aria-label="Senarai pelajar"></div></div>';
+  const wheel=dialog.querySelector(".uz-wheel-scroll"),stage=dialog.querySelector(".uz-cylinder-stage");
+  const faces=[],slots=[];
   entries.forEach((entry,i)=>{
-    const b=document.createElement("button");b.type="button";b.className="uz-wheel-option";b.setAttribute("role","option");b.textContent=entry.name;b.dataset.index=i;wheel.append(b);
+    const slot=document.createElement("div");slot.className="uz-cylinder-slot";slot.setAttribute("role","option");slot.setAttribute("aria-label",entry.name);slot.id="uz-wheel-option-"+i;wheel.append(slot);slots.push(slot);
+    const face=document.createElement("div");face.className="uz-cylinder-face";face.textContent=entry.name;stage.append(face);faces.push(face);
   });
+  let active=Math.max(0,entries.findIndex(e=>e.id===currentId)),timer,pressed=false,ready=false,finished=false;
+  const height=28,step=Math.PI/6,R=height/Math.sin(step),perspective=250;
   document.body.append(dialog);anchor.setAttribute("aria-expanded","true");
-  function position(){const r=anchor.getBoundingClientRect();if(!anchor.isConnected){close(false);return}dialog.style.left=Math.max(8,r.left)+"px";dialog.style.top=(r.bottom+5)+"px";dialog.style.width=Math.min(r.width,innerWidth-r.left-8)+"px"}
-  position();
-  window.addEventListener("resize",position);window.addEventListener("scroll",position,true);
-  [...wheel.children].forEach(el=>{let size=17;el.style.fontSize=size+"px";while(el.scrollWidth>el.clientWidth&&size>11){size-=.5;el.style.fontSize=size+"px"}});
-  const height=28;let active=Math.max(0,entries.findIndex(e=>e.id===currentId)),timer,pressed=false,ready=false,finished=false;
-  const paint=()=>{
-    active=Math.max(0,Math.min(entries.length-1,Math.round(wheel.scrollTop/height)));
-    [...wheel.children].forEach((el,i)=>{
-      const distance=Math.abs(i-wheel.scrollTop/height);
-      el.style.opacity=String(Math.max(.22,1-distance*.27));
-      el.style.transform="perspective(220px) rotateX("+Math.max(-55,Math.min(55,(i-wheel.scrollTop/height)*-19))+"deg) scale("+Math.max(.80,1-distance*.055)+")";
-      el.setAttribute("aria-selected",String(i===active));
+  function position(){
+    if(!anchor.isConnected){close(false);return}
+    const r=anchor.getBoundingClientRect(),w=Math.min(r.width,innerWidth-16);
+    dialog.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";
+    dialog.style.top=(r.bottom+5)+"px";dialog.style.width=w+"px";
+    faces.forEach(el=>{let size=17;el.style.fontSize=size+"px";while(el.scrollWidth>el.clientWidth&&size>11){size-=.5;el.style.fontSize=size+"px"}});
+  }
+  function paint(){
+    const pos=Math.max(0,Math.min(entries.length-1,wheel.scrollTop/height));
+    active=Math.round(pos);
+    faces.forEach((el,i)=>{
+      const angle=(i-pos)*step;
+      const visible=Math.abs(angle)<Math.PI/2;
+      el.style.visibility=visible?"visible":"hidden";
+      if(visible){
+        const cos=Math.cos(angle),z=R*(cos-1),scale=perspective/(perspective-z);
+        const y=R*Math.sin(angle)*scale;
+        el.style.transform="translate3d(0,"+y+"px,0) scale("+scale+","+(scale*cos)+")";
+        el.style.opacity=String(.18+.82*cos*cos);
+        el.classList.toggle("selected",i===active);
+        el.dataset.projectedY=String(y);
+      }
+      slots[i].setAttribute("aria-selected",String(i===active));
     });
-  };
+    wheel.setAttribute("aria-activedescendant",slots[active].id);
+  }
   function close(commit){
     if(finished)return;finished=true;clearTimeout(timer);
-    anchor.setAttribute("aria-expanded","false");window.removeEventListener("resize",position);window.removeEventListener("scroll",position,true);document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",escape,true);
+    anchor.setAttribute("aria-expanded","false");
+    window.removeEventListener("resize",position);window.removeEventListener("scroll",position,true);
+    document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",escape,true);
     dialog.classList.add("closing");setTimeout(()=>{dialog.remove();if(commit&&anchor.isConnected)choose(entries[active].id)},180);
   }
   function settle(){
     clearTimeout(timer);if(!ready||pressed||finished)return;
     timer=setTimeout(()=>{paint();close(true)},300);
   }
-  wheel.scrollTop=active*height;paint();
+  function outside(e){if(!dialog.contains(e.target)&&!anchor.contains(e.target))close(false)}
+  function escape(e){if(e.key==="Escape"){e.preventDefault();close(false)}}
+  position();wheel.scrollTop=active*height;paint();
+  window.addEventListener("resize",position);window.addEventListener("scroll",position,true);
+  document.addEventListener("pointerdown",outside,true);document.addEventListener("keydown",escape,true);
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ready=true}));
   wheel.addEventListener("scroll",()=>{paint();settle()},{passive:true});
-  wheel.addEventListener("pointerdown",()=>{pressed=true;clearTimeout(timer)});
+  let startY=0,startScroll=0,dragged=false;
+  wheel.addEventListener("pointerdown",e=>{pressed=true;dragged=false;startY=e.clientY;startScroll=wheel.scrollTop;clearTimeout(timer);if(e.pointerType==="mouse")wheel.setPointerCapture(e.pointerId)});
+  wheel.addEventListener("pointermove",e=>{
+    if(!pressed)return;
+    if(Math.abs(e.clientY-startY)>5)dragged=true;
+    if(e.pointerType==="mouse"&&dragged)wheel.scrollTop=startScroll+startY-e.clientY;
+  });
   function release(){if(!pressed)return;pressed=false;settle()}
-  wheel.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")release()});wheel.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")release()});
+  wheel.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")release()});
+  wheel.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")release();else dragged=true});
   wheel.addEventListener("touchstart",()=>{pressed=true;clearTimeout(timer)},{passive:true});
   wheel.addEventListener("touchend",release,{passive:true});wheel.addEventListener("touchcancel",release,{passive:true});
-  wheel.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||finished)return;active=Number(b.dataset.index);wheel.scrollTop=active*height;paint();close(true)});
+  wheel.addEventListener("click",e=>{
+    if(dragged||finished)return;
+    const y=e.clientY-wheel.getBoundingClientRect().top-wheel.clientHeight/2;
+    let best=Infinity,selected=active;
+    faces.forEach((face,i)=>{if(face.style.visibility==="hidden")return;const d=Math.abs(Number(face.dataset.projectedY)-y);if(d<best){best=d;selected=i}});
+    active=selected;wheel.scrollTop=active*height;paint();close(true);
+  });
   wheel.addEventListener("keydown",e=>{
     if(["ArrowDown","ArrowUp","Home","End"].includes(e.key)){
       e.preventDefault();active=e.key==="Home"?0:e.key==="End"?entries.length-1:Math.max(0,Math.min(entries.length-1,active+(e.key==="ArrowDown"?1:-1)));wheel.scrollTop=active*height;paint();settle();
     }else if(e.key==="Enter"){e.preventDefault();close(true)}
   });
-  function escape(e){if(e.key==="Escape"){e.preventDefault();close(false)}}
-  function outside(e){if(!dialog.contains(e.target)&&!anchor.contains(e.target))close(false)}
-  document.addEventListener("keydown",escape,true);document.addEventListener("pointerdown",outside,true);
-  dialog.addEventListener("click",e=>{if(e.target===dialog)close(false)});
 }
 const uzBeforeWheel=uzur;
 uzur=function(){

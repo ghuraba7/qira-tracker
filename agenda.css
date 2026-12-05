@@ -668,3 +668,10 @@ body:has(#v[data-t]) #v{padding-left:18px;padding-right:18px}
 .uz-wheel-option{height:28px;font:400 17px/28px system-ui,-apple-system,sans-serif;color:#d7e4dc;padding:0 6px;transform-origin:center;white-space:nowrap}
 .uz-wheel-option[aria-selected=true]{color:#d6b875;font-weight:500}
 @media(min-width:900px){.uz-wheel-dialog{border-radius:10px}.uz-wheel-option{font-size:17px}}
+
+/* Fixed viewport; the names follow a circular projection, independent of scroll position in the DOM. */
+.uz-cylinder-stage{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.uz-cylinder-face{position:absolute;top:56px;left:0;right:0;height:28px;display:block;text-align:center;line-height:28px;font:400 17px/28px system-ui,-apple-system,sans-serif;color:#d7e4dc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px;box-sizing:border-box;transform-origin:center;will-change:transform,opacity}
+.uz-cylinder-face.selected{color:#d6b875;font-weight:500}
+.uz-wheel-scroll{position:relative;z-index:1;background:transparent;cursor:ns-resize;user-select:none; -webkit-user-select:none}
+.uz-cylinder-slot{height:28px;scroll-snap-align:center;scroll-snap-stop:normal;opacity:0}
