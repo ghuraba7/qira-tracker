@@ -1549,29 +1549,35 @@ uzur=function(){
 qiraDesktop.addEventListener("change",()=>{if($("#owner-login").hidden)render()});
 
 /* Wheel picker: native scrolling with snap, then commit only when motion stops. */
-function openUzWheel(entries,currentId,choose){
+function openUzWheel(entries,currentId,choose,anchor){
   if(!entries.length)return;
-  const dialog=document.createElement("dialog");dialog.className="uz-wheel-dialog";
+  if(!anchor||document.querySelector(".uz-wheel-dialog"))return;
+  const dialog=document.createElement("div");dialog.className="uz-wheel-dialog";dialog.setAttribute("role","group");
   dialog.setAttribute("aria-label","Pilih pelajar");
-  dialog.innerHTML='<div class="uz-wheel-title">Pilih pelajar</div><div class="uz-wheel-window"><div class="uz-wheel-selection"></div><div class="uz-wheel-scroll" tabindex="0" role="listbox" aria-label="Senarai pelajar"></div></div>';
+  dialog.innerHTML='<div class="uz-wheel-window"><div class="uz-wheel-selection"></div><div class="uz-wheel-scroll" tabindex="0" role="listbox" aria-label="Senarai pelajar"></div></div>';
   const wheel=dialog.querySelector(".uz-wheel-scroll");
   entries.forEach((entry,i)=>{
     const b=document.createElement("button");b.type="button";b.className="uz-wheel-option";b.setAttribute("role","option");b.textContent=entry.name;b.dataset.index=i;wheel.append(b);
   });
-  document.body.append(dialog);dialog.showModal();
-  const height=48;let active=Math.max(0,entries.findIndex(e=>e.id===currentId)),timer,pressed=false,ready=false,finished=false;
+  document.body.append(dialog);anchor.setAttribute("aria-expanded","true");
+  function position(){const r=anchor.getBoundingClientRect();if(!anchor.isConnected){close(false);return}dialog.style.left=Math.max(8,r.left)+"px";dialog.style.top=(r.bottom+5)+"px";dialog.style.width=Math.min(r.width,innerWidth-r.left-8)+"px"}
+  position();
+  window.addEventListener("resize",position);window.addEventListener("scroll",position,true);
+  [...wheel.children].forEach(el=>{let size=17;el.style.fontSize=size+"px";while(el.scrollWidth>el.clientWidth&&size>11){size-=.5;el.style.fontSize=size+"px"}});
+  const height=28;let active=Math.max(0,entries.findIndex(e=>e.id===currentId)),timer,pressed=false,ready=false,finished=false;
   const paint=()=>{
     active=Math.max(0,Math.min(entries.length-1,Math.round(wheel.scrollTop/height)));
     [...wheel.children].forEach((el,i)=>{
       const distance=Math.abs(i-wheel.scrollTop/height);
       el.style.opacity=String(Math.max(.22,1-distance*.27));
-      el.style.transform="scale("+Math.max(.84,1-distance*.065)+")";
+      el.style.transform="perspective(220px) rotateX("+Math.max(-55,Math.min(55,(i-wheel.scrollTop/height)*-19))+"deg) scale("+Math.max(.80,1-distance*.055)+")";
       el.setAttribute("aria-selected",String(i===active));
     });
   };
   function close(commit){
     if(finished)return;finished=true;clearTimeout(timer);
-    dialog.classList.add("closing");setTimeout(()=>{dialog.close();dialog.remove();if(commit)choose(entries[active].id)},180);
+    anchor.setAttribute("aria-expanded","false");window.removeEventListener("resize",position);window.removeEventListener("scroll",position,true);document.removeEventListener("pointerdown",outside,true);document.removeEventListener("keydown",escape,true);
+    dialog.classList.add("closing");setTimeout(()=>{dialog.remove();if(commit&&anchor.isConnected)choose(entries[active].id)},180);
   }
   function settle(){
     clearTimeout(timer);if(!ready||pressed||finished)return;
@@ -1591,7 +1597,9 @@ function openUzWheel(entries,currentId,choose){
       e.preventDefault();active=e.key==="Home"?0:e.key==="End"?entries.length-1:Math.max(0,Math.min(entries.length-1,active+(e.key==="ArrowDown"?1:-1)));wheel.scrollTop=active*height;paint();settle();
     }else if(e.key==="Enter"){e.preventDefault();close(true)}
   });
-  dialog.addEventListener("cancel",e=>{e.preventDefault();close(false)});
+  function escape(e){if(e.key==="Escape"){e.preventDefault();close(false)}}
+  function outside(e){if(!dialog.contains(e.target)&&!anchor.contains(e.target))close(false)}
+  document.addEventListener("keydown",escape,true);document.addEventListener("pointerdown",outside,true);
   dialog.addEventListener("click",e=>{if(e.target===dialog)close(false)});
 }
 const uzBeforeWheel=uzur;
@@ -1600,12 +1608,12 @@ uzur=function(){
   const students=S.students.filter(entry=>!entry.arch&&Object.keys(entry.reg||{}).length).sort(nsort);
   if(!students.length)return;
   const current=students.find(s=>s.id===uzStudentId)||students[0];
-  const open=()=>openUzWheel(students,current.id,id=>{uzStudentId=id;uzur()});
+  const open=e=>openUzWheel(students,current.id,id=>{uzStudentId=id;uzur()},e.currentTarget);
   const mobile=$("#uz-student");
-  if(mobile){mobile.onclick=open;mobile.setAttribute("aria-haspopup","dialog");mobile.removeAttribute("aria-controls");mobile.removeAttribute("aria-expanded")}
+  if(mobile){mobile.onclick=open;mobile.setAttribute("aria-haspopup","listbox");mobile.removeAttribute("aria-controls");mobile.setAttribute("aria-expanded","false")}
   else{
     const roster=$("#v .desktop-uz .desktop-roster");if(!roster)return;
-    const button=rowNameButton(current.name,open,true);button.classList.add("uz-wheel-trigger");button.setAttribute("aria-label","Pilih pelajar: "+current.name);button.setAttribute("aria-haspopup","dialog");
+    const button=rowNameButton(current.name,open,true);button.classList.add("uz-wheel-trigger");button.setAttribute("aria-label","Pilih pelajar: "+current.name);button.setAttribute("aria-haspopup","listbox");button.setAttribute("aria-expanded","false");button.onclick=open;
     roster.querySelector("h2").after(button);
   }
 };

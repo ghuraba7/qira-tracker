@@ -659,3 +659,12 @@ body:has(#v[data-t]) #v{padding-left:18px;padding-right:18px}
 #v .agenda-label .agenda-session-heading{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0}
 #v .agenda-label .agenda-session-heading h2{margin:0}
 #v .agenda-label .agenda-number-line{padding:3px 0;max-width:100%}
+
+/* Anchored compact wheel, shared by pointer and touch layouts. */
+.uz-wheel-dialog{position:fixed;z-index:10000;inset:auto;margin:0;padding:0;box-sizing:border-box;border:1px solid #285247;border-radius:12px;background:#123c32;color:white;box-shadow:0 8px 20px #123c3233;overflow:hidden;animation:uz-wheel-in .18s ease-out}
+.uz-wheel-window{perspective:220px}
+.uz-wheel-scroll{height:140px;padding:56px 0;box-sizing:border-box;scroll-snap-type:y mandatory;scroll-padding:0;overscroll-behavior:contain;touch-action:pan-y}
+.uz-wheel-selection{inset:56px 3px auto;height:28px;border-radius:8px;background:#285247}
+.uz-wheel-option{height:28px;font:400 17px/28px system-ui,-apple-system,sans-serif;color:#d7e4dc;padding:0 6px;transform-origin:center;white-space:nowrap}
+.uz-wheel-option[aria-selected=true]{color:#d6b875;font-weight:500}
+@media(min-width:900px){.uz-wheel-dialog{border-radius:10px}.uz-wheel-option{font-size:17px}}
