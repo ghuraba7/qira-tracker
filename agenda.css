@@ -675,3 +675,21 @@ body:has(#v[data-t]) #v{padding-left:18px;padding-right:18px}
 .uz-cylinder-face.selected{color:#d6b875;font-weight:500}
 .uz-wheel-scroll{position:relative;z-index:1;background:transparent;cursor:ns-resize;user-select:none; -webkit-user-select:none}
 .uz-cylinder-slot{height:28px;scroll-snap-align:center;scroll-snap-stop:normal;opacity:0}
+
+/* Mobile page titles: match the original Jadual heading without changing other text. */
+@media(max-width:899px){
+  #v:is([data-t="bacaan"],[data-t="pelajar"],[data-t="rekod"],[data-t="yuran"],[data-t="uzur"]){
+    padding-top:14px;
+  }
+  #v:is([data-t="bacaan"],[data-t="pelajar"],[data-t="rekod"],[data-t="yuran"],[data-t="uzur"]) :is(.reading-title,.records-title,.student-heading h1){
+    font-family:"Century Gothic",Futura,Aptos,system-ui,sans-serif;
+    font-size:30px;
+    font-weight:800;
+    line-height:1;
+    letter-spacing:-.055em;
+    color:#123c32;
+    text-align:left;
+    text-transform:none;
+  }
+  #v[data-t="pelajar"] .student-heading h1{align-self:flex-start}
+}
