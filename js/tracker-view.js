@@ -1383,7 +1383,7 @@ toolsPanel.addEventListener("touchmove",event=>{
 toolsPanel.addEventListener("touchend",()=>{toolsTouch=null},{passive:true});
 toolsPanel.addEventListener("touchcancel",()=>{toolsTouch=null},{passive:true});
 toolsPanel.addEventListener("wheel",event=>{if(event.target===toolsPanel)closeTl()},{passive:true});
-window.addEventListener("scroll",()=>{if(toolsPanel.classList.contains("on"))closeTl()},{passive:true});
+// Keyboard focus and viewport scrolling must never dismiss the settings sheet.
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&toolsPanel.classList.contains("on"))closeTl()});
 /* Desktop presentation only. Reuse existing data and actions, never duplicate writes. */
 const qiraDesktop=matchMedia("(min-width: 900px)");

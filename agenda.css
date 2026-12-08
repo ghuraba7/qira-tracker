@@ -742,3 +742,36 @@ body:has(#v[data-t]) #v{padding-left:18px;padding-right:18px}
 
 .qt-time.qt-long-time{font-size:19px}
 #v .qt-extra-card>.qt-actions{grid-column:1/-1}
+
+/* Timer interaction polish; fixed outer dimensions for all countdown values. */
+#qira-timer-widget{left:0;top:0;width:228px;max-width:calc(100% - 16px);height:56px;will-change:transform;contain:layout style;transform:translate3d(0,0,0)}
+#qira-timer-widget .qt-grip{gap:6px;transition:scale .14s ease,opacity .14s ease}
+#qira-timer-widget.qt-pressed .qt-grip{scale:.94;opacity:.82}
+#qira-timer-widget.qt-dragging{cursor:grabbing}
+#qira-timer-widget .qt-close{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:#285247;padding:0}
+#qira-timer-widget .qt-close svg{width:20px;height:20px}
+#qira-timer-widget.qt-ended .qt-close{background:#77312d}
+#qira-timer-widget .qt-time{font-variant-numeric:tabular-nums;display:block;width:70px;text-align:center;flex:none}
+#v .qt-start{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#v .qt-start.qt-holding{transform:scale(.94);box-shadow:inset 0 3px 8px #123c3240;filter:brightness(.92)}
+.qt-dialog[open]{animation:qt-dialog-in .24s cubic-bezier(.2,.8,.3,1.18) both;box-shadow:0 14px 48px #123c3230}
+.qt-dialog[open]::backdrop{animation:qt-backdrop-in .2s ease both}
+.qt-dialog .qt-stop-confirm{background:#973d37;color:white}
+@keyframes qt-dialog-in{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes qt-backdrop-in{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#v .qt-start,#qira-timer-widget .qt-grip{transition:none}.qt-dialog[open],.qt-dialog[open]::backdrop{animation:none}}
+
+/* Soft reminder: no overlay, no geometry change. */
+#qira-timer-widget.qt-gold{background:#795923}
+#qira-timer-widget.qt-gold .qt-ring{stroke:#ffe3a4}
+#qira-timer-widget.qt-gold .qt-pause,#qira-timer-widget.qt-gold .qt-close{background:#ffffff20}
+#qira-timer-widget.qt-gold .qt-time{color:white}
+#qira-timer-widget.qt-reminder-pulse{animation:qt-reminder-gold .75s ease-in-out 3}
+#qira-timer-widget.qt-ended.qt-reminder-pulse{animation:qt-reminder-red .75s ease-in-out 3}
+@keyframes qt-reminder-gold{0%,100%{box-shadow:0 0 0 0 #d6b87500}50%{box-shadow:0 0 0 8px #d6b87550}}
+@keyframes qt-reminder-red{0%,100%{box-shadow:0 0 0 0 #973d3700}50%{box-shadow:0 0 0 8px #973d3740}}
+#tlb .qt-reminder-settings{grid-column:1/-1;border-top:1px solid #dfe5df;padding-top:14px;display:grid;gap:9px}
+#tlb .qt-reminder-settings>b{color:#123c32;font-size:15px}
+#tlb .qt-reminder-settings label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:14px;color:#123c32}
+#tlb .qt-reminder-settings input[type=checkbox]{width:20px;height:20px;min-height:20px;flex:none;padding:0;margin:0;accent-color:#123c32;appearance:auto}
+@media(prefers-reduced-motion:reduce){#qira-timer-widget.qt-reminder-pulse{animation:none}}
