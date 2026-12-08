@@ -1,11 +1,12 @@
 // Tukar versi ini setiap kali fail aplikasi dalam senarai ini dikemas kini.
 const scope = self.registration.scope;
 const prefix = 'qira-shell:' + scope + ':';
-const cacheName = prefix + 'page-title-aligned-7';
+const cacheName = prefix + 'session-timer-8';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
   'agenda.css',
+  'js/session-timer.js',
   'manifest.webmanifest',
   'icons/qira-tail-192.png',
   'icons/qira-tail-512.png',
