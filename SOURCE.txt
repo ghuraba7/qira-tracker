@@ -1,0 +1,18 @@
+QIRA MUSHAF BUILT-IN — update package
+
+Install all files at the existing repository root, preserving js/ and data/mushaf/.
+Existing QIRA records and Supabase schema are not changed.
+The first online opening automatically prepares approximately 101 MB of local assets.
+Wait until "Offline sedia" before disconnecting. Cache may be cleared by the operating system.
+Mushaf is read-only. The existing verse numbers remain the only marking controls.
+
+SOURCE / ATTRIBUTION
+Madinah QCF V2 (1421H) Hafs, King Fahd Glorious Quran Printing Complex, calligraphy Usman Taha.
+Word and line data: Quranic Universal Library (Tarteel), via https://github.com/ahmadmounir/quran-library
+Source revision: e6179c362fc1abcb81038b458f2f3c4857382ef1.
+Font resource: https://qul.tarteel.ai/resources/font/qpc-v2-font
+Source code MIT license does not cover the third-party font and page data.
+QUL lists the font licence as not yet confirmed; this package is intended for the owner's personal teaching reference.
+Do not redistribute commercially without confirming the respective resource rights.
+Font bytes are unchanged; packed only to reduce the number of GitHub uploads.
+Structural validation: 604 pages, 114 surahs, 6236 verse endings, 83665 word/verse-end glyphs. This is not independent religious proofreading or certification.
