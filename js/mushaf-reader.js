@@ -1,7 +1,7 @@
 /* Read-only Madinah mushaf. Reading progress is owned by the existing QIRA tracker. */
 (()=>{
 'use strict';
-const base=new URL('data/mushaf/',document.baseURI), cacheKey='qira-mushaf-qcf-v2-1';
+const base=new URL('./',document.baseURI), cacheKey='qira-mushaf-qcf-v2-1';
 const total=604, packCount=21;
 let model, pendingModel, page=1, studentId=null, readingMode=null, generation=0, opened=false, busy=false, prefetching=false, origin=null, lastFocus=null;
 const fonts=new Map(), packs=new Map();
