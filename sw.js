@@ -1,12 +1,13 @@
 // Tukar versi ini setiap kali fail aplikasi dalam senarai ini dikemas kini.
 const scope = self.registration.scope;
 const prefix = 'qira-shell:' + scope + ':';
-const cacheName = prefix + 'session-timer-reminder-10';
+const cacheName = prefix + 'mushaf-reader-11';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
   'agenda.css',
   'js/session-timer.js',
+  'js/mushaf-reader.js',
   'manifest.webmanifest',
   'icons/qira-tail-192.png',
   'icons/qira-tail-512.png',
