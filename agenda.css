@@ -811,7 +811,7 @@ body.qm-open{overflow:hidden}
 #v .agenda-sessions .agenda-session.qira-compact-v3{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:8px 8px;min-height:0;padding:12px 13px;align-items:center}
 #v .agenda-session.qira-compact-v3>.nm{grid-row:1;grid-column:1;min-width:0;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v .agenda-session.qira-compact-v3>.ck{grid-row:1;grid-column:2;justify-self:end;margin:0;min-width:44px;min-height:44px;display:grid;place-items:center}
-#v .agenda-session.qira-compact-v3>.agenda-compact-left{grid-row:2;grid-column:1;display:flex;align-items:center;min-width:0}
+#v .agenda-session.qira-compact-v3>.agenda-compact-left{grid-row:2;grid-column:1;display:flex;align-items:flex-start;min-width:0}
 #v .agenda-session.qira-compact-v3>.qt-week{grid-row:2;grid-column:2;justify-self:end;white-space:nowrap;font-size:12px}
 #v .agenda-session.qira-compact-v3>.qt-actions{grid-row:3;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.95fr) minmax(0,1fr);gap:7px}
 #v .agenda-session.qira-compact-v3>.qt-actions>button{min-width:0;width:100%;height:44px;padding:0 5px;font-size:clamp(11px,3.4vw,15px);white-space:nowrap}
