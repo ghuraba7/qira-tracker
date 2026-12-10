@@ -806,3 +806,27 @@ body.qm-open{overflow:hidden}
 @keyframes qm-next{from{transform:rotateY(-28deg);opacity:.72;filter:brightness(.8)}to{transform:none;opacity:1;filter:none}}
 @keyframes qm-prev{from{transform:rotateY(28deg);opacity:.72;filter:brightness(.8)}to{transform:none;opacity:1;filter:none}}
 @media(prefers-reduced-motion:reduce){#qira-mushaf,#qira-mushaf .qm-page{animation:none!important}}
+
+/* Approved compact session cards: fixed font sizes, same row positions. */
+#v .agenda-sessions .agenda-session.qira-compact-v3{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto auto;gap:8px 8px;min-height:0;padding:12px 13px;align-items:center}
+#v .agenda-session.qira-compact-v3>.nm{grid-row:1;grid-column:1;min-width:0;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v .agenda-session.qira-compact-v3>.ck{grid-row:1;grid-column:2;justify-self:end;margin:0;min-width:44px;min-height:44px;display:grid;place-items:center}
+#v .agenda-session.qira-compact-v3>.agenda-compact-left{grid-row:2;grid-column:1;display:flex;align-items:center;min-width:0}
+#v .agenda-session.qira-compact-v3>.qt-week{grid-row:2;grid-column:2;justify-self:end;white-space:nowrap;font-size:12px}
+#v .agenda-session.qira-compact-v3>.qt-actions{grid-row:3;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.95fr) minmax(0,1fr);gap:7px}
+#v .agenda-session.qira-compact-v3>.qt-actions>button{min-width:0;width:100%;height:44px;padding:0 5px;font-size:clamp(11px,3.4vw,15px);white-space:nowrap}
+#v .agenda-session.qira-compact-v3>.agenda-compact-right{grid-column:1/-1;grid-row:4;display:flex;flex-direction:row;justify-content:flex-end}
+#v .agenda-session.qira-compact-v3>.agenda-compact-right:empty{display:none}
+#v .agenda-session.qira-compact-v3>.agenda-compact-right>br:only-child{display:none}
+#v .agenda-session.qira-compact-v3>.agenda-compact-left>.tag{font-size:clamp(11px,3.2vw,14px);white-space:nowrap}
+#v .uz-cylinder-face{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#qira-mushaf .qm-stage{position:relative;overflow:hidden}
+#qira-mushaf .qm-page{background:#202124}
+#qira-mushaf .qm-curl-layer{position:absolute;pointer-events:none;overflow:hidden;isolation:isolate}
+#qira-mushaf .qm-curl-layer>.qm-page{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;padding:var(--qm-pad);aspect-ratio:auto}
+#qira-mushaf .qm-curl-flap{position:absolute;inset:0;background:linear-gradient(90deg,#303133,#3d3e40,#303133);pointer-events:none}
+#qira-mushaf .qm-curl-shade{position:absolute;inset:0;pointer-events:none}
+#qira-mushaf{animation:qm-open-solid .24s ease both}
+@keyframes qm-open-solid{from{transform:translateY(16px)}to{transform:none}}
+#v .agenda-session.qira-compact-v3>.qt-actions:not(:has(.abx)){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(min-width:768px){#v .agenda-session.qira-compact-v3>.qt-actions>button{font-size:14px}}

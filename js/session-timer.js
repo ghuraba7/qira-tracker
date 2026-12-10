@@ -157,7 +157,7 @@
     const b=document.createElement('button');b.type='button';b.className='btn s sm qt-start';b.dataset.key=key;
     b.innerHTML=playIcon+'<span></span>';b.title='Mula timer; tekan lama / klik kanan untuk tempoh khas';b.setAttribute('aria-label','Timer '+name+'; tekan lama untuk tempoh khas');
     const row=document.createElement('div');row.className='qt-actions';reading.before(row);row.append(reading,b);
-    if(item.classList.contains('agenda-compact')){item.classList.add('qt-card');item.insertBefore(row,item.querySelector('.agenda-compact-right'));const week=item.querySelector('.agenda-compact-left > .mu:not(.agenda-latest)');if(week){week.classList.add('qt-week');item.insertBefore(week,row);}}
+    if(item.classList.contains('agenda-compact')){item.classList.add('qt-card');item.insertBefore(row,item.querySelector('.agenda-compact-right'));const week=item.querySelector('.agenda-compact-left > .mu:not(.agenda-latest)');if(week){week.classList.add('qt-week');item.insertBefore(week,row);}const right=item.querySelector(".agenda-compact-right"),left=item.querySelector(".agenda-compact-left"),check=right?.querySelector(".ck"),absence=right?.querySelector("button:not(.ck)");if(check)item.insertBefore(check,left);if(absence)row.append(absence);right?.querySelectorAll("br").forEach(el=>el.remove());item.classList.add("qira-compact-v3");}
     if(item.classList.contains('agenda-session')&&!item.classList.contains('agenda-compact')){item.classList.add('qt-extra-card');item.append(row);}
     let hold=null, long=false, origin=null;
     const clearHold=()=>{clearTimeout(hold);b.classList.remove('qt-holding')};
