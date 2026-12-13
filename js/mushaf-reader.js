@@ -51,7 +51,7 @@ let curl=null;
 function polygon(points){return points.length>=3?'polygon('+points.map(v=>v.x+'px '+v.y+'px').join(',')+')':'polygon(0 0,0 0,0 0)'}
 function half(points,n,k,side){const out=[];for(let i=0;i<points.length;i++){const a=points[i],b=points[(i+1)%points.length],fa=(a.x*n.x+a.y*n.y-k)*side,fb=(b.x*n.x+b.y*n.y-k)*side;if(fa>=0)out.push(a);if((fa>=0)!==(fb>=0)){const q=fa/(fa-fb);out.push({x:a.x+(b.x-a.x)*q,y:a.y+(b.y-a.y)*q})}}return out}
 function cleanupCurl(){if(curl){cancelAnimationFrame(curl.frame);curl.layer?.remove();curl=null}sheet.style.visibility='';}
-function drawCurl(c,p){if(curl!==c||!c.layer)return;c.p=Math.max(0,Math.min(1,p));const w=c.w,h=c.h,fold=c.p*w,angle=c.tilt*Math.sin(Math.PI*c.p)*.32,n={x:Math.cos(angle)*c.d,y:Math.sin(angle)},k=(c.d===1?fold:-(w-fold))*Math.cos(angle)+h*.5*n.y;
+function drawCurl(c,p){if(curl!==c||!c.layer)return;c.p=Math.max(0,Math.min(1,p));const w=c.w,h=c.h,fold=c.p*w,angle=-c.tilt*Math.sin(Math.PI*c.p)*.32,n={x:Math.cos(angle)*c.d,y:Math.sin(angle)},k=(c.d===1?fold:-(w-fold))*Math.cos(angle)+h*.5*n.y;
  const rect=[{x:0,y:0},{x:w,y:0},{x:w,y:h},{x:0,y:h}],remain=half(rect,n,k,1),flap=half(rect,n,k,-1),reflect=flap.map(a=>{const f=2*(k-a.x*n.x-a.y*n.y);return{x:a.x+f*n.x,y:a.y+f*n.y}});
  c.front.style.clipPath=polygon(remain);c.flap.style.clipPath=polygon(reflect);c.flap.style.background='linear-gradient('+((c.d===1?90:270)+angle*180/Math.PI)+'deg,#303133,#3d3e40 42%,#303133)';
  c.shade.style.clipPath=polygon(remain);const x=c.d===1?fold:w-fold;const radius=Math.min(24,w*.065);c.shade.style.background='linear-gradient('+(c.d===1?90:270)+'deg,transparent 0,transparent '+Math.max(0,(c.d===1?x:w-x)-radius)+'px,rgba(0,0,0,.13) '+(c.d===1?x:w-x)+'px,transparent '+((c.d===1?x:w-x)+radius)+'px)';

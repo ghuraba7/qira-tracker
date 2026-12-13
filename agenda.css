@@ -830,3 +830,7 @@ body.qm-open{overflow:hidden}
 @keyframes qm-open-solid{from{transform:translateY(16px)}to{transform:none}}
 #v .agenda-session.qira-compact-v3>.qt-actions:not(:has(.abx)){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 @media(min-width:768px){#v .agenda-session.qira-compact-v3>.qt-actions>button{font-size:14px}}
+
+#v[data-t="pelajar"] .student-heading{margin-bottom:8px}
+#v[data-t="pelajar"] .student-heading h1{margin-bottom:0}
+#v[data-t="pelajar"] .student-heading>button[aria-controls="student-registration"]{padding-block:7px;min-height:32px}
