@@ -1,7 +1,7 @@
 // Tukar versi ini setiap kali fail aplikasi dalam senarai ini dikemas kini.
 const scope = self.registration.scope;
 const prefix = 'qira-shell:' + scope + ':';
-const cacheName = prefix + 'qira-mushaf-grab-15';
+const cacheName = prefix + 'qira-password-toggle-16';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
